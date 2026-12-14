@@ -146,6 +146,19 @@ const assignChargerTariffSchema = z.object({
   tariff_id: z.coerce.number().int().positive().nullable(),
 });
 
+const assignChargerStationSchema = z.object({
+  station_id: z.coerce.number().int().positive(),
+});
+
+const updateStationLocationSchema = z
+  .object({
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+  })
+  .refine((val) => (val.latitude === null) === (val.longitude === null), {
+    message: 'Both latitude and longitude must be provided together, or both null',
+  });
+
 const remoteStartSchema = z.object({
   connectorNumber: z.coerce.number().int().positive().optional(),
   connectorId: z.coerce.number().int().positive().optional(),
@@ -352,6 +365,26 @@ apiRouter.post('/stations', (req, res) => {
   }
 });
 
+apiRouter.patch('/stations/:id/location', (req, res) => {
+  const stationId = parsePositiveIntParam(req.params.id, 'id');
+  if (stationId === null) {
+    res.status(400).json({ error: 'Invalid station id' });
+    return;
+  }
+
+  const data = parseBody(updateStationLocationSchema, req, res);
+  if (!data) return;
+
+  const existing = stationRepo.getById(stationId);
+  if (!existing) {
+    res.status(404).json({ error: `Station ${stationId} not found` });
+    return;
+  }
+
+  const updated = stationRepo.updateLocation(stationId, data.latitude, data.longitude);
+  res.json(updated);
+});
+
 // ============================================================
 // 5. Chargers & Remote Commands
 // ============================================================
@@ -453,6 +486,46 @@ apiRouter.patch('/chargers/:id/tariff', (req, res) => {
   }
 
   const updated = chargerRepo.assignTariff(chargerId, data.tariff_id);
+  res.json(updated);
+});
+
+apiRouter.patch('/chargers/:id/station', (req, res) => {
+  const chargerId = parsePositiveIntParam(req.params.id, 'id');
+  if (chargerId === null) {
+    res.status(400).json({ error: 'Invalid charger id' });
+    return;
+  }
+
+  const data = parseBody(assignChargerStationSchema, req, res);
+  if (!data) return;
+
+  const existing = chargerRepo.getById(chargerId);
+  if (!existing) {
+    res.status(404).json({ error: `Charger ${chargerId} not found` });
+    return;
+  }
+
+  const targetStation = stationRepo.getById(data.station_id);
+  if (!targetStation) {
+    res.status(404).json({ error: `Station ${data.station_id} not found` });
+    return;
+  }
+
+  let resolvedTariffId = existing.tariff_id;
+  if (existing.cpo_id !== targetStation.cpo_id) {
+    const currentTariff =
+      existing.tariff_id !== null ? tariffRepo.getById(existing.tariff_id) : undefined;
+    if (!currentTariff || currentTariff.cpo_id !== targetStation.cpo_id) {
+      resolvedTariffId = tariffRepo.getDefaultForCpo(targetStation.cpo_id)?.id ?? null;
+    }
+  }
+
+  const updated = chargerRepo.assignStation(
+    chargerId,
+    targetStation.id,
+    targetStation.cpo_id,
+    resolvedTariffId
+  );
   res.json(updated);
 });
 

@@ -136,6 +136,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  updateStationLocation: (
+    stationId: number,
+    latitude: number | null,
+    longitude: number | null,
+  ) =>
+    request<StationWithDetails>(`/api/stations/${stationId}/location`, {
+      method: 'PATCH',
+      body: JSON.stringify({ latitude, longitude }),
+    }),
 
   // Chargers & Remote Control
   getChargers: (cpoId?: number | null) =>
@@ -149,6 +158,11 @@ export const api = {
     request<ChargerWithDetails>(`/api/chargers/${chargerId}/tariff`, {
       method: 'PATCH',
       body: JSON.stringify({ tariff_id: tariffId }),
+    }),
+  assignChargerStation: (chargerId: number, stationId: number) =>
+    request<ChargerWithDetails>(`/api/chargers/${chargerId}/station`, {
+      method: 'PATCH',
+      body: JSON.stringify({ station_id: stationId }),
     }),
   remoteStart: (
     chargePointId: string,

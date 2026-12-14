@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRightLeft,
   Building2,
   Loader2,
   MapPin,
@@ -82,6 +83,29 @@ function isChargingConnector(status: string): boolean {
   return ['Charging', 'Occupied', 'SuspendedEV', 'SuspendedEVSE'].includes(status);
 }
 
+function parseLatLongPair(
+  latRaw: string,
+  lngRaw: string,
+): { ok: true; latitude: number | null; longitude: number | null } | { ok: false; error: string } {
+  const latTrim = latRaw.trim();
+  const lngTrim = lngRaw.trim();
+  if (latTrim === '' && lngTrim === '') {
+    return { ok: true, latitude: null, longitude: null };
+  }
+  if (latTrim === '' || lngTrim === '') {
+    return { ok: false, error: 'Please enter both latitude and longitude' };
+  }
+  const latitude = Number(latTrim);
+  const longitude = Number(lngTrim);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+    return { ok: false, error: 'Latitude must be a number between -90 and 90' };
+  }
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    return { ok: false, error: 'Longitude must be a number between -180 and 180' };
+  }
+  return { ok: true, latitude, longitude };
+}
+
 export default function StationsPage({ selectedCpoId }: PageProps) {
   const [stations, setStations] = useState<StationWithDetails[]>([]);
   const [chargers, setChargers] = useState<ChargerWithDetails[]>([]);
@@ -105,6 +129,8 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
     address: '',
     city: 'Kolkata',
     state: 'West Bengal',
+    latitude: '',
+    longitude: '',
   });
 
   // Register Charger Dialog
@@ -132,6 +158,16 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
   const [customIdTag, setCustomIdTag] = useState('');
   const [remoteStarting, setRemoteStarting] = useState(false);
   const [stoppingConnectorKey, setStoppingConnectorKey] = useState<string | null>(null);
+
+  // Set Station Location Dialog
+  const [locationTarget, setLocationTarget] = useState<StationWithDetails | null>(null);
+  const [locationForm, setLocationForm] = useState({ latitude: '', longitude: '' });
+  const [locationSubmitting, setLocationSubmitting] = useState(false);
+
+  // Change Charger Station Dialog
+  const [moveTarget, setMoveTarget] = useState<ChargerWithDetails | null>(null);
+  const [moveStationId, setMoveStationId] = useState('');
+  const [moveSubmitting, setMoveSubmitting] = useState(false);
 
   const loadAll = useCallback(
     async (silent = false) => {
@@ -271,6 +307,8 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
       address: '',
       city: 'Kolkata',
       state: 'West Bengal',
+      latitude: '',
+      longitude: '',
     });
     setStationDialogOpen(true);
   };
@@ -281,6 +319,11 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
       toast.error('Please select a CPO and enter a station name');
       return;
     }
+    const coords = parseLatLongPair(stationForm.latitude, stationForm.longitude);
+    if (!coords.ok) {
+      toast.error(coords.error);
+      return;
+    }
     setStationSubmitting(true);
     try {
       await api.createStation({
@@ -289,6 +332,8 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
         address: stationForm.address.trim() || 'Sector V, Salt Lake',
         city: stationForm.city.trim() || 'Kolkata',
         state: stationForm.state.trim() || 'West Bengal',
+        latitude: coords.latitude,
+        longitude: coords.longitude,
       });
       toast.success(`Station "${stationForm.name.trim()}" created`);
       setStationDialogOpen(false);
@@ -398,6 +443,116 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
     }
   };
 
+  const openStationLocationDialog = (station: StationWithDetails) => {
+    setLocationTarget(station);
+    setLocationForm({
+      latitude: station.latitude !== null ? String(station.latitude) : '',
+      longitude: station.longitude !== null ? String(station.longitude) : '',
+    });
+  };
+
+  const fillBrowserLocation = (onSuccess: (lat: string, lng: string) => void) => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported by this browser');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        onSuccess(pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6));
+      },
+      (err) => {
+        toast.error(err.message || 'Unable to retrieve current location');
+      },
+    );
+  };
+
+  const handleSaveStationLocation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!locationTarget) return;
+
+    const coords = parseLatLongPair(locationForm.latitude, locationForm.longitude);
+    if (!coords.ok) {
+      toast.error(coords.error);
+      return;
+    }
+
+    setLocationSubmitting(true);
+    try {
+      const updated = await api.updateStationLocation(
+        locationTarget.id,
+        coords.latitude,
+        coords.longitude,
+      );
+      setStations((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setChargers((prev) =>
+        prev.map((c) =>
+          c.station_id === updated.id
+            ? { ...c, station_latitude: updated.latitude, station_longitude: updated.longitude }
+            : c,
+        ),
+      );
+      toast.success(
+        coords.latitude !== null && coords.longitude !== null
+          ? `Location updated for ${locationTarget.name}`
+          : `Location cleared for ${locationTarget.name}`,
+      );
+      setLocationTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update station location');
+    } finally {
+      setLocationSubmitting(false);
+    }
+  };
+
+  const handleClearStationLocation = async () => {
+    if (!locationTarget) return;
+    setLocationSubmitting(true);
+    try {
+      const updated = await api.updateStationLocation(locationTarget.id, null, null);
+      setStations((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      setChargers((prev) =>
+        prev.map((c) =>
+          c.station_id === updated.id
+            ? { ...c, station_latitude: null, station_longitude: null }
+            : c,
+        ),
+      );
+      toast.success(`Location cleared for ${locationTarget.name}`);
+      setLocationTarget(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to clear station location');
+    } finally {
+      setLocationSubmitting(false);
+    }
+  };
+
+  const openMoveChargerDialog = (charger: ChargerWithDetails) => {
+    setMoveTarget(charger);
+    setMoveStationId(String(charger.station_id));
+  };
+
+  const handleMoveChargerStation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!moveTarget || !moveStationId) return;
+    const nextStationId = Number(moveStationId);
+    if (nextStationId === moveTarget.station_id) {
+      setMoveTarget(null);
+      return;
+    }
+
+    setMoveSubmitting(true);
+    try {
+      const updated = await api.assignChargerStation(moveTarget.id, nextStationId);
+      toast.success(`Moved ${moveTarget.charge_point_id} to ${updated.station_name}`);
+      setMoveTarget(null);
+      await loadAll(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to move charger to station');
+    } finally {
+      setMoveSubmitting(false);
+    }
+  };
+
   const filteredChargers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return chargers.filter((c) => {
@@ -481,12 +636,36 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="flex items-center justify-between pt-2 text-xs">
-                <span className="text-muted-foreground truncate">{station.cpo_name}</span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge variant={station.online_charger_count > 0 ? 'success' : 'secondary'}>
-                    {station.online_charger_count}/{station.charger_count} Online
-                  </Badge>
+              <CardContent className="space-y-2 pt-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                    <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                    {station.latitude !== null && station.longitude !== null
+                      ? `${station.latitude.toFixed(5)}, ${station.longitude.toFixed(5)}`
+                      : 'No lat/long set'}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="px-2 py-0.5 text-[11px] text-primary"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openStationLocationDialog(station);
+                    }}
+                  >
+                    {station.latitude !== null && station.longitude !== null
+                      ? 'Edit Lat/Long'
+                      : 'Set Lat/Long'}
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground truncate">{station.cpo_name}</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge variant={station.online_charger_count > 0 ? 'success' : 'secondary'}>
+                      {station.online_charger_count}/{station.charger_count} Online
+                    </Badge>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -546,7 +725,7 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>Charge Point</TableHead>
-                <TableHead>CPO / Station</TableHead>
+                <TableHead>CPO / Station &amp; Location</TableHead>
                 <TableHead>Protocol &amp; Spec</TableHead>
                 <TableHead>Tariff</TableHead>
                 <TableHead>Connectors &amp; Remote Control</TableHead>
@@ -595,9 +774,29 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                           <Badge variant="outline" className="text-[10px]">
                             {charger.cpo_name}
                           </Badge>
-                          <div className="text-xs text-muted-foreground">
-                            {charger.station_name}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs text-muted-foreground">
+                              {charger.station_name}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="px-2 py-0.5 text-[11px] text-primary"
+                              onClick={() => openMoveChargerDialog(charger)}
+                            >
+                              <ArrowRightLeft className="h-3 w-3" />
+                              Change Station
+                            </Button>
                           </div>
+                          {charger.station_latitude !== null &&
+                            charger.station_longitude !== null && (
+                              <div className="inline-flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                                <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                                {charger.station_latitude.toFixed(5)},{' '}
+                                {charger.station_longitude.toFixed(5)}
+                              </div>
+                            )}
                         </div>
                       </TableCell>
 
@@ -753,11 +952,12 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                 onChange={(e) => setStationForm((p) => ({ ...p, address: e.target.value }))}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="st-city">City</Label>
                 <Input
                   id="st-city"
+                  className="w-full"
                   value={stationForm.city}
                   onChange={(e) => setStationForm((p) => ({ ...p, city: e.target.value }))}
                 />
@@ -766,10 +966,56 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                 <Label htmlFor="st-state">State</Label>
                 <Input
                   id="st-state"
+                  className="w-full"
                   value={stationForm.state}
                   onChange={(e) => setStationForm((p) => ({ ...p, state: e.target.value }))}
                 />
               </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="st-lat">Latitude (Optional)</Label>
+                <Input
+                  id="st-lat"
+                  type="number"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  className="w-full font-mono"
+                  placeholder="e.g., 22.5726"
+                  value={stationForm.latitude}
+                  onChange={(e) => setStationForm((p) => ({ ...p, latitude: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="st-lng">Longitude (Optional)</Label>
+                <Input
+                  id="st-lng"
+                  type="number"
+                  step="any"
+                  min="-180"
+                  max="180"
+                  className="w-full font-mono"
+                  placeholder="e.g., 88.3639"
+                  value={stationForm.longitude}
+                  onChange={(e) => setStationForm((p) => ({ ...p, longitude: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  fillBrowserLocation((latitude, longitude) =>
+                    setStationForm((p) => ({ ...p, latitude, longitude })),
+                  )
+                }
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Use Current Location
+              </Button>
             </div>
             <DialogFooter>
               <Button
@@ -1050,6 +1296,189 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                   <Play className="h-3.5 w-3.5" />
                 )}
                 Send Remote Start
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Set Station Location Dialog */}
+      <Dialog
+        open={locationTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setLocationTarget(null);
+        }}
+      >
+        <DialogContent className="w-full">
+          <DialogHeader>
+            <DialogTitle>Set Station Location</DialogTitle>
+            <DialogDescription>
+              {locationTarget && (
+                <>
+                  Configure latitude and longitude coordinates for{' '}
+                  <span className="text-foreground">{locationTarget.name}</span>.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSaveStationLocation} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="station-lat">Latitude</Label>
+                <Input
+                  id="station-lat"
+                  type="number"
+                  step="any"
+                  min="-90"
+                  max="90"
+                  className="w-full font-mono"
+                  placeholder="e.g., 22.5726"
+                  value={locationForm.latitude}
+                  onChange={(e) =>
+                    setLocationForm((p) => ({ ...p, latitude: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="station-lng">Longitude</Label>
+                <Input
+                  id="station-lng"
+                  type="number"
+                  step="any"
+                  min="-180"
+                  max="180"
+                  className="w-full font-mono"
+                  placeholder="e.g., 88.3639"
+                  value={locationForm.longitude}
+                  onChange={(e) =>
+                    setLocationForm((p) => ({ ...p, longitude: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  fillBrowserLocation((latitude, longitude) =>
+                    setLocationForm({ latitude, longitude }),
+                  )
+                }
+                disabled={locationSubmitting}
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                Use Current Location
+              </Button>
+              {locationTarget &&
+                (locationTarget.latitude !== null || locationTarget.longitude !== null) && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive"
+                    onClick={() => void handleClearStationLocation()}
+                    disabled={locationSubmitting}
+                  >
+                    Clear Location
+                  </Button>
+                )}
+            </div>
+
+            <DialogFooter className="flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setLocationTarget(null)}
+                disabled={locationSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={locationSubmitting}>
+                {locationSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Save Location
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Change Charger Station Dialog */}
+      <Dialog
+        open={moveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setMoveTarget(null);
+        }}
+      >
+        <DialogContent className="w-full">
+          <DialogHeader>
+            <DialogTitle>Change Charger Station</DialogTitle>
+            <DialogDescription>
+              {moveTarget && (
+                <>
+                  Move{' '}
+                  <span className="font-mono text-foreground">
+                    {moveTarget.charge_point_id}
+                  </span>{' '}
+                  from <span className="text-foreground">{moveTarget.station_name}</span> to
+                  another station.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleMoveChargerStation} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>Target Station</Label>
+              <Select value={moveStationId} onValueChange={setMoveStationId}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select target station" />
+                </SelectTrigger>
+                <SelectContent>
+                  {stations.map((s) => (
+                    <SelectItem key={s.id} value={String(s.id)}>
+                      {s.name} ({s.cpo_code}){s.city ? ` · ${s.city}` : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {(() => {
+              const chosen = stations.find((s) => String(s.id) === moveStationId);
+              if (!chosen) return null;
+              return (
+                <div className="rounded-md border bg-muted/30 p-3 text-xs space-y-1">
+                  <div className="text-foreground">
+                    {chosen.address}
+                    {chosen.city ? `, ${chosen.city}` : ''}
+                    {chosen.state ? `, ${chosen.state}` : ''}
+                  </div>
+                  <div className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
+                    <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                    {chosen.latitude !== null && chosen.longitude !== null
+                      ? `${chosen.latitude.toFixed(5)}, ${chosen.longitude.toFixed(5)}`
+                      : 'No lat/long set on this station'}
+                  </div>
+                </div>
+              );
+            })()}
+
+            <DialogFooter className="flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMoveTarget(null)}
+                disabled={moveSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={moveSubmitting || !moveStationId}>
+                {moveSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Move Charger
               </Button>
             </DialogFooter>
           </form>

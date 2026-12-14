@@ -96,6 +96,8 @@ export interface Connector {
 
 export interface ChargerWithDetails extends Charger {
   station_name: string;
+  station_latitude: number | null;
+  station_longitude: number | null;
   cpo_name: string;
   cpo_code: string;
   tariff_name: string | null;

@@ -153,6 +153,19 @@ export const stationRepo = {
     );
     return this.getById(Number(info.lastInsertRowid))!;
   },
+
+  updateLocation(
+    stationId: number,
+    latitude: number | null,
+    longitude: number | null
+  ): StationWithDetails | undefined {
+    prepare('UPDATE stations SET latitude = ?, longitude = ? WHERE id = ?').run(
+      latitude,
+      longitude,
+      stationId
+    );
+    return this.getById(stationId);
+  },
 };
 
 // ============================================================
@@ -344,6 +357,8 @@ export const connectorRepo = {
 // ============================================================
 type ChargerRow = Charger & {
   station_name: string;
+  station_latitude: number | null;
+  station_longitude: number | null;
   cpo_name: string;
   cpo_code: string;
   tariff_name: string | null;
@@ -378,6 +393,8 @@ const CHARGER_SELECT_SQL = `
   SELECT
     ch.*,
     s.name AS station_name,
+    s.latitude AS station_latitude,
+    s.longitude AS station_longitude,
     c.name AS cpo_name,
     c.code AS cpo_code,
     t.name AS tariff_name
@@ -671,6 +688,21 @@ export const chargerRepo = {
 
   assignTariff(chargerId: number, tariffId: number | null): ChargerWithDetails | undefined {
     prepare('UPDATE chargers SET tariff_id = ? WHERE id = ?').run(tariffId, chargerId);
+    return this.getById(chargerId);
+  },
+
+  assignStation(
+    chargerId: number,
+    stationId: number,
+    cpoId: number,
+    tariffId: number | null
+  ): ChargerWithDetails | undefined {
+    prepare('UPDATE chargers SET station_id = ?, cpo_id = ?, tariff_id = ? WHERE id = ?').run(
+      stationId,
+      cpoId,
+      tariffId,
+      chargerId
+    );
     return this.getById(chargerId);
   },
 
