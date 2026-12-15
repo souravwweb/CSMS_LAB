@@ -789,6 +789,7 @@ const SESSION_SELECT_SQL = `
     ch.ocpp_version,
     ch.charger_type,
     ch.station_id,
+    ch.is_online AS charger_is_online,
     s.name AS station_name,
     c.name AS cpo_name,
     c.gstin AS cpo_gstin,

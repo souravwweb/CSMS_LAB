@@ -7,16 +7,19 @@ import {
   Play,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Square,
   Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
+import { executeGracefulRemoteStop } from '@/lib/remoteStop';
 import { formatDateTime, formatINR } from '@/lib/utils';
 import { useSseEvent } from '@/hooks/useSse';
 import type {
   ChargerWithDetails,
+  ChargingSessionWithDetails,
   Connector,
   CpoTenant,
   EvUser,
@@ -79,8 +82,8 @@ function connectorBadgeVariant(
   }
 }
 
-function isChargingConnector(status: string): boolean {
-  return ['Charging', 'Occupied', 'SuspendedEV', 'SuspendedEVSE'].includes(status);
+function isStaleChargingStatus(status: string): boolean {
+  return ['Charging', 'SuspendedEV', 'SuspendedEVSE', 'Finishing'].includes(status);
 }
 
 function parseLatLongPair(
@@ -112,6 +115,7 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
   const [tenants, setTenants] = useState<CpoTenant[]>([]);
   const [tariffs, setTariffs] = useState<TariffWithCpo[]>([]);
   const [users, setUsers] = useState<EvUser[]>([]);
+  const [activeSessions, setActiveSessions] = useState<ChargingSessionWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -158,6 +162,8 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
   const [customIdTag, setCustomIdTag] = useState('');
   const [remoteStarting, setRemoteStarting] = useState(false);
   const [stoppingConnectorKey, setStoppingConnectorKey] = useState<string | null>(null);
+  const [resettingConnectorKey, setResettingConnectorKey] = useState<string | null>(null);
+  const [forceStopConnectorKeys, setForceStopConnectorKeys] = useState<Set<string>>(new Set());
 
   // Set Station Location Dialog
   const [locationTarget, setLocationTarget] = useState<StationWithDetails | null>(null);
@@ -174,18 +180,20 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
       if (!silent) setLoading(true);
       else setRefreshing(true);
       try {
-        const [stList, chList, tnList, tfList, usList] = await Promise.all([
+        const [stList, chList, tnList, tfList, usList, activeList] = await Promise.all([
           api.getStations(selectedCpoId),
           api.getChargers(selectedCpoId),
           api.getTenants(),
           api.getTariffs(selectedCpoId),
           api.getUsers(),
+          api.getSessions({ status: 'ACTIVE', cpoId: selectedCpoId }),
         ]);
         setStations(stList);
         setChargers(chList);
         setTenants(tnList);
         setTariffs(tfList);
         setUsers(usList);
+        setActiveSessions(activeList);
       } catch (err) {
         if (!silent) {
           toast.error(err instanceof Error ? err.message : 'Failed to load stations & chargers');
@@ -297,6 +305,36 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
         };
       }),
     );
+  });
+
+  useSseEvent('session_started', ({ session }) => {
+    if (selectedCpoId !== null && session.cpo_id !== selectedCpoId) return;
+    setActiveSessions((prev) => {
+      const exists = prev.some((s) => s.id === session.id);
+      if (exists) return prev.map((s) => (s.id === session.id ? session : s));
+      return [session, ...prev];
+    });
+  });
+
+  useSseEvent('session_updated', ({ session }) => {
+    if (selectedCpoId !== null && session.cpo_id !== selectedCpoId) return;
+    setActiveSessions((prev) => {
+      const exists = prev.some((s) => s.id === session.id);
+      if (exists) return prev.map((s) => (s.id === session.id ? session : s));
+      return [session, ...prev];
+    });
+  });
+
+  useSseEvent('session_ended', ({ session }) => {
+    if (selectedCpoId !== null && session.cpo_id !== selectedCpoId) return;
+    setActiveSessions((prev) => prev.filter((s) => s.id !== session.id));
+    const stopKey = `${session.charge_point_id}-${session.connector_id}`;
+    setForceStopConnectorKeys((prev) => {
+      if (!prev.has(stopKey)) return prev;
+      const next = new Set(prev);
+      next.delete(stopKey);
+      return next;
+    });
   });
 
   const openAddStation = () => {
@@ -428,18 +466,80 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
     }
   };
 
-  const handleRemoteStop = async (charger: ChargerWithDetails, connector: Connector) => {
+  const handleRemoteStop = async (
+    charger: ChargerWithDetails,
+    connector: Connector,
+    activeSession?: ChargingSessionWithDetails,
+    force = false,
+  ) => {
     const key = `${charger.charge_point_id}-${connector.id}`;
     setStoppingConnectorKey(key);
     try {
-      await api.remoteStop(charger.charge_point_id, {});
-      toast.success(
-        `Remote stop sent to ${charger.charge_point_id} (Connector #${connector.connector_number})`,
+      await executeGracefulRemoteStop(
+        charger.charge_point_id,
+        {
+          sessionId: activeSession?.id,
+          externalTxId: activeSession?.external_tx_id,
+          connectorId: connector.id,
+          force,
+          label: `${charger.charge_point_id} (Connector #${connector.connector_number})`,
+        },
+        {
+          onReconciled: async () => {
+            if (activeSession) {
+              setActiveSessions((prev) => prev.filter((s) => s.id !== activeSession.id));
+            }
+            setForceStopConnectorKeys((prev) => {
+              if (!prev.has(key)) return prev;
+              const next = new Set(prev);
+              next.delete(key);
+              return next;
+            });
+            await loadAll(true);
+          },
+          onCanForceStop: () => {
+            setForceStopConnectorKeys((prev) => new Set(prev).add(key));
+          },
+          onRefresh: () => loadAll(true),
+        },
       );
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Remote stop failed');
     } finally {
       setStoppingConnectorKey(null);
+    }
+  };
+
+  const handleResetConnectorStatus = async (
+    charger: ChargerWithDetails,
+    connector: Connector,
+  ) => {
+    const key = `${charger.charge_point_id}-${connector.id}`;
+    setResettingConnectorKey(key);
+    try {
+      const updated = await api.resetConnectorStatus(charger.charge_point_id, connector.id);
+      setChargers((prev) =>
+        prev.map((c) =>
+          c.id === charger.id
+            ? {
+                ...c,
+                connectors: c.connectors.map((item) =>
+                  item.id === updated.id ? updated : item,
+                ),
+              }
+            : c,
+        ),
+      );
+      toast.success(
+        `${charger.charge_point_id} (Connector #${connector.connector_number}) reset to Available`,
+      );
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 404 || err.status === 409)) {
+        toast.info(err.message);
+        await loadAll(true);
+      } else {
+        toast.error(err instanceof Error ? err.message : 'Failed to reset connector status');
+      }
+    } finally {
+      setResettingConnectorKey(null);
     }
   };
 
@@ -826,19 +926,32 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                             <span className="text-xs text-muted-foreground">No connectors</span>
                           ) : (
                             charger.connectors.map((conn) => {
-                              const charging = isChargingConnector(conn.status);
+                              const activeSession = activeSessions.find(
+                                (s) =>
+                                  s.charger_id === charger.id &&
+                                  (s.connector_id === conn.id ||
+                                    (s.evse_id === conn.evse_id &&
+                                      s.connector_number === conn.connector_number) ||
+                                    charger.connectors.length === 1),
+                              );
+                              const hasActiveSession = Boolean(activeSession);
+                              const stopKey = `${charger.charge_point_id}-${conn.id}`;
+                              const canForceStop =
+                                hasActiveSession &&
+                                (!isOnline || forceStopConnectorKeys.has(stopKey));
+                              const isStaleStatus =
+                                !hasActiveSession && isStaleChargingStatus(conn.status);
                               const canStart =
                                 isOnline &&
-                                ['Available', 'Preparing'].includes(conn.status);
-                              const canStop = isOnline && charging;
-                              const stopKey = `${charger.charge_point_id}-${conn.id}`;
+                                !hasActiveSession &&
+                                ['Available', 'Preparing', 'Occupied'].includes(conn.status);
 
                               return (
                                 <div
                                   key={conn.id}
                                   className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/20 px-2.5 py-1.5"
                                 >
-                                  <div className="flex items-center gap-2 text-xs">
+                                  <div className="flex flex-wrap items-center gap-2 text-xs">
                                     <span className="font-mono text-[11px] font-medium">
                                       #{conn.connector_number}
                                       {charger.ocpp_version !== '1.6'
@@ -854,24 +967,72 @@ export default function StationsPage({ selectedCpoId }: PageProps) {
                                     >
                                       {conn.status}
                                     </Badge>
+                                    {isStaleStatus && (
+                                      <span className="text-[10px] text-muted-foreground">
+                                        No active session
+                                      </span>
+                                    )}
                                   </div>
 
-                                  <div className="flex items-center gap-1.5">
-                                    {canStop ? (
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {hasActiveSession ? (
                                       <Button
                                         variant="destructive"
                                         size="sm"
                                         className="h-6 px-2 text-[11px]"
                                         disabled={stoppingConnectorKey === stopKey}
-                                        onClick={() => void handleRemoteStop(charger, conn)}
+                                        title={
+                                          canForceStop
+                                            ? 'Charger is offline or rejected stop — force-finalize this session'
+                                            : 'Send OCPP Remote Stop'
+                                        }
+                                        onClick={() =>
+                                          void handleRemoteStop(
+                                            charger,
+                                            conn,
+                                            activeSession,
+                                            canForceStop,
+                                          )
+                                        }
                                       >
                                         {stoppingConnectorKey === stopKey ? (
                                           <Loader2 className="h-3 w-3 animate-spin" />
                                         ) : (
                                           <Square className="h-3 w-3" />
                                         )}
-                                        Remote Stop
+                                        {canForceStop ? 'Force Stop' : 'Remote Stop'}
                                       </Button>
+                                    ) : isStaleStatus ? (
+                                      <>
+                                        <Button
+                                          variant="outline"
+                                          size="sm"
+                                          className="h-6 px-2 text-[11px]"
+                                          disabled={resettingConnectorKey === stopKey}
+                                          title="No active transaction — reset stale connector status to Available"
+                                          onClick={() =>
+                                            void handleResetConnectorStatus(charger, conn)
+                                          }
+                                        >
+                                          {resettingConnectorKey === stopKey ? (
+                                            <Loader2 className="h-3 w-3 animate-spin" />
+                                          ) : (
+                                            <RotateCcw className="h-3 w-3" />
+                                          )}
+                                          Reset Status
+                                        </Button>
+                                        {isOnline && conn.status !== 'Charging' && (
+                                          <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-6 px-2 text-[11px]"
+                                            onClick={() => openRemoteStart(charger, conn)}
+                                          >
+                                            <Play className="h-3 w-3" />
+                                            Remote Start
+                                          </Button>
+                                        )}
+                                      </>
                                     ) : (
                                       <Button
                                         variant="outline"

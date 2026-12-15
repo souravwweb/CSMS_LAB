@@ -80,6 +80,8 @@ export const openApiSpec = {
         properties: {
           sessionId: { type: 'integer', example: 1 },
           externalTxId: { type: 'string', example: '100001' },
+          connectorId: { type: 'integer', example: 1 },
+          force: { type: 'boolean', example: false },
         },
       },
       CreateTenantRequest: {

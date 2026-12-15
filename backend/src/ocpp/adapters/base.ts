@@ -7,7 +7,9 @@ import {
 import { eventBus } from '../../events/eventBus.js';
 import {
   checkLowWalletBalance,
+  finalizeSessionTransaction,
   getApplicableRate,
+  type FinalizeSessionDetailedResult,
 } from '../../services/billingService.js';
 import type {
   ChargerWithDetails,
@@ -232,6 +234,109 @@ export async function sendRemoteStart(
   return adapter.sendRemoteStart(chargePointId, params);
 }
 
+const STALE_CHARGING_STATUSES = new Set([
+  'Charging',
+  'SuspendedEV',
+  'SuspendedEVSE',
+  'Finishing',
+  'Occupied',
+]);
+
+export function resolveActiveSessionForStop(
+  chargePointId: string,
+  params: RemoteStopParams
+): ChargingSessionWithDetails | undefined {
+  const charger = chargerRepo.getByChargePointId(chargePointId);
+
+  if (params.sessionId !== undefined) {
+    const byId = sessionRepo.getById(params.sessionId);
+    if (byId && byId.status === 'ACTIVE' && (!charger || byId.charger_id === charger.id)) {
+      return byId;
+    }
+    return undefined;
+  }
+
+  if (params.externalTxId) {
+    const byTx = sessionRepo.getByExternalTxId(params.externalTxId);
+    if (byTx && byTx.status === 'ACTIVE' && (!charger || byTx.charger_id === charger.id)) {
+      return byTx;
+    }
+    return undefined;
+  }
+
+  if (!charger) {
+    return undefined;
+  }
+
+  return sessionRepo.getActiveByChargerAndConnector(charger.id, params.connectorId);
+}
+
+/**
+ * Resets connectors stuck in a charging-like state when no active session exists.
+ */
+export function reconcileStaleConnectors(
+  charger: ChargerWithDetails,
+  connectorId?: number
+): Connector[] {
+  const updated: Connector[] = [];
+  for (const conn of charger.connectors) {
+    if (connectorId !== undefined && conn.id !== connectorId) {
+      continue;
+    }
+    if (!STALE_CHARGING_STATUSES.has(conn.status)) {
+      continue;
+    }
+    const active = sessionRepo.getActiveByChargerAndConnector(charger.id, conn.id);
+    if (active) {
+      continue;
+    }
+    const reset = connectorRepo.upsertStatus({
+      charger_id: charger.id,
+      evse_id: conn.evse_id,
+      connector_number: conn.connector_number,
+      status: 'Available',
+      error_code: 'NoError',
+    });
+    emitConnectorStatus(charger, reset);
+    updated.push(reset);
+  }
+  return updated;
+}
+
+/**
+ * Finalizes an active session in CSMS and resets its connector when the charger
+ * is offline or unable to complete a normal OCPP stop sequence.
+ */
+export function forceFinalizeActiveSession(
+  charger: ChargerWithDetails,
+  session: ChargingSessionWithDetails,
+  stopReason = 'ForceStopped'
+): FinalizeSessionDetailedResult | undefined {
+  const finalized = finalizeSessionTransaction({
+    sessionId: session.id,
+    stopReason,
+    endedAt: new Date(),
+  });
+  clearAutoStopGuard(session.id);
+
+  if (finalized) {
+    const connector = connectorRepo.upsertStatus({
+      charger_id: charger.id,
+      evse_id: finalized.sessionDetails.evse_id,
+      connector_number: finalized.sessionDetails.connector_number,
+      status: 'Available',
+      error_code: 'NoError',
+    });
+    emitConnectorStatus(charger, connector);
+
+    if (!finalized.alreadyFinalized) {
+      emitSessionEvent('session_ended', finalized.sessionDetails);
+    }
+  }
+
+  return finalized;
+}
+
 export async function sendRemoteStop(
   chargePointId: string,
   params: RemoteStopParams
@@ -241,16 +346,14 @@ export async function sendRemoteStop(
     throw new Error(`Charger ${chargePointId} is not connected`);
   }
 
-  let resolvedTxId = params.externalTxId;
-  if (!resolvedTxId && params.sessionId !== undefined) {
-    const session = sessionRepo.getRawById(params.sessionId);
-    resolvedTxId = session?.external_tx_id;
-  }
-  if (!resolvedTxId) {
-    const charger = chargerRepo.getByChargePointId(chargePointId);
-    if (charger) {
-      const active = sessionRepo.getActiveByChargerAndConnector(charger.id);
-      resolvedTxId = active?.external_tx_id;
+  const activeSession = resolveActiveSessionForStop(chargePointId, params);
+  let resolvedTxId = activeSession?.external_tx_id;
+
+  // Preserve support for explicit raw externalTxId calls only if no completed DB record contradicts it
+  if (!resolvedTxId && params.externalTxId && params.sessionId === undefined) {
+    const existing = sessionRepo.getByExternalTxId(params.externalTxId);
+    if (!existing) {
+      resolvedTxId = params.externalTxId;
     }
   }
 

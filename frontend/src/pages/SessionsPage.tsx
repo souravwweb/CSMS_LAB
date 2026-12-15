@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { executeGracefulRemoteStop } from '@/lib/remoteStop';
 import { formatDateTime, formatDuration, formatINR, formatKwh, formatTimeOnly } from '@/lib/utils';
 import { useSseEvent } from '@/hooks/useSse';
 import type { ChargingSessionWithDetails, PageProps } from '@/types';
@@ -49,6 +50,7 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [stoppingId, setStoppingId] = useState<number | null>(null);
+  const [forceStopIds, setForceStopIds] = useState<Set<number>>(new Set());
   const [pollingMeterId, setPollingMeterId] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -113,25 +115,59 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
     });
   });
 
+  useSseEvent('charger_status', (evt) => {
+    setActiveSessions((prev) =>
+      prev.map((s) =>
+        s.charge_point_id === evt.charge_point_id || s.charger_id === evt.charger_id
+          ? { ...s, charger_is_online: evt.is_online ? 1 : 0 }
+          : s,
+      ),
+    );
+  });
+
   useSseEvent('session_ended', ({ session }) => {
     if (selectedCpoId !== null && session.cpo_id !== selectedCpoId) return;
     setActiveSessions((prev) => prev.filter((s) => s.id !== session.id));
+    setForceStopIds((prev) => {
+      if (!prev.has(session.id)) return prev;
+      const next = new Set(prev);
+      next.delete(session.id);
+      return next;
+    });
     setCompletedSessions((prev) => {
       const filtered = prev.filter((s) => s.id !== session.id);
       return [session, ...filtered];
     });
   });
 
-  const handleRemoteStop = async (session: ChargingSessionWithDetails) => {
+  const handleRemoteStop = async (session: ChargingSessionWithDetails, force = false) => {
     setStoppingId(session.id);
     try {
-      await api.remoteStop(session.charge_point_id, {
-        sessionId: session.id,
-        externalTxId: session.external_tx_id,
-      });
-      toast.success(`Remote stop sent to ${session.charge_point_id}`);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Remote stop failed');
+      await executeGracefulRemoteStop(
+        session.charge_point_id,
+        {
+          sessionId: session.id,
+          externalTxId: session.external_tx_id,
+          connectorId: session.connector_id,
+          force,
+        },
+        {
+          onReconciled: async () => {
+            setActiveSessions((prev) => prev.filter((s) => s.id !== session.id));
+            setForceStopIds((prev) => {
+              if (!prev.has(session.id)) return prev;
+              const next = new Set(prev);
+              next.delete(session.id);
+              return next;
+            });
+            await loadSessions(true);
+          },
+          onCanForceStop: () => {
+            setForceStopIds((prev) => new Set(prev).add(session.id));
+          },
+          onRefresh: () => loadSessions(true),
+        },
+      );
     } finally {
       setStoppingId(null);
     }
@@ -241,13 +277,19 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {activeSessions.map((session) => {
                 const hasSoc = session.soc_percent !== null && session.soc_percent !== undefined;
+                const isOffline = session.charger_is_online === 0;
+                const canForce = isOffline || forceStopIds.has(session.id);
                 return (
                   <Card key={session.id} className="border-blue-500/30">
                     <CardHeader className="pb-3">
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                isOffline ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse'
+                              }`}
+                            />
                             <CardTitle className="font-mono text-base">
                               {session.charge_point_id}
                             </CardTitle>
@@ -257,6 +299,11 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
                             <Badge variant="info" className="font-mono text-[11px]">
                               TX #{session.external_tx_id}
                             </Badge>
+                            {isOffline && (
+                              <Badge variant="warning" className="text-[11px]">
+                                Offline
+                              </Badge>
+                            )}
                           </div>
                           <CardDescription>
                             {session.station_name} ({session.cpo_name}) · Connector #
@@ -267,9 +314,13 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
                           <Button
                             variant="outline"
                             size="sm"
-                            disabled={pollingMeterId === session.id}
+                            disabled={pollingMeterId === session.id || isOffline}
                             onClick={() => void handleFetchMeter(session)}
-                            title="Send OCPP TriggerMessage(MeterValues) to pull live telemetry now"
+                            title={
+                              isOffline
+                                ? 'Charger is offline'
+                                : 'Send OCPP TriggerMessage(MeterValues) to pull live telemetry now'
+                            }
                           >
                             {pollingMeterId === session.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -282,14 +333,19 @@ export default function SessionsPage({ selectedCpoId }: PageProps) {
                             variant="destructive"
                             size="sm"
                             disabled={stoppingId === session.id}
-                            onClick={() => void handleRemoteStop(session)}
+                            title={
+                              canForce
+                                ? 'Charger is offline or rejected stop — force-finalize this session'
+                                : 'Send OCPP Remote Stop'
+                            }
+                            onClick={() => void handleRemoteStop(session, canForce)}
                           >
                             {stoppingId === session.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             ) : (
                               <Square className="h-3.5 w-3.5" />
                             )}
-                            Remote Stop
+                            {canForce ? 'Force Stop' : 'Remote Stop'}
                           </Button>
                         </div>
                       </div>

@@ -5,7 +5,11 @@ import { chargerRepo, sessionRepo } from '../db/repositories.js';
 import type { OcppVersion } from '../types.js';
 import {
   emitChargerStatus,
+  emitConnectorStatus,
+  forceFinalizeActiveSession,
   getAdapter,
+  reconcileStaleConnectors,
+  resolveActiveSessionForStop,
   sendCostUpdated,
   sendMeterSampleInterval,
   sendRemoteStart,
@@ -21,6 +25,10 @@ import { OcppRpcError, type ChargePointConnection } from './types.js';
 
 export {
   connectionRegistry,
+  emitConnectorStatus,
+  forceFinalizeActiveSession,
+  reconcileStaleConnectors,
+  resolveActiveSessionForStop,
   sendCostUpdated,
   sendMeterSampleInterval,
   sendRemoteStart,

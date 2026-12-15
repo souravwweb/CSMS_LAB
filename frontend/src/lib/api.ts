@@ -1,5 +1,6 @@
 import type {
   ChargerWithDetails,
+  Connector,
   CpoTenant,
   ChargingSessionWithDetails,
   EvUser,
@@ -12,14 +13,26 @@ import type {
   TariffWithCpo,
 } from '@/types';
 
+export interface ApiErrorMeta {
+  code?: string;
+  canForceStop?: boolean;
+  sessionId?: number;
+}
+
 export class ApiError extends Error {
   status: number;
+  code?: string;
+  canForceStop?: boolean;
+  sessionId?: number;
   details?: unknown;
 
-  constructor(message: string, status: number, details?: unknown) {
+  constructor(message: string, status: number, details?: unknown, meta?: ApiErrorMeta) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = meta?.code;
+    this.canForceStop = meta?.canForceStop;
+    this.sessionId = meta?.sessionId;
     this.details = details;
   }
 }
@@ -44,10 +57,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
-    const errObj = json as { error?: string; message?: string; details?: unknown } | null;
+    const errObj = json as {
+      error?: string;
+      message?: string;
+      code?: string;
+      canForceStop?: boolean;
+      sessionId?: number;
+      details?: unknown;
+    } | null;
     const msg =
       errObj?.error || errObj?.message || `Request failed with status ${res.status}`;
-    throw new ApiError(msg, res.status, errObj?.details ?? json);
+    throw new ApiError(msg, res.status, errObj?.details ?? json, {
+      code: errObj?.code,
+      canForceStop: errObj?.canForceStop,
+      sessionId: errObj?.sessionId,
+    });
   }
 
   return json as T;
@@ -104,6 +128,16 @@ export interface CreateTariffInput {
   peak_end_hour: number;
   gst_percent: number;
   is_default?: boolean | number;
+}
+
+export interface RemoteStopResult {
+  status: string;
+  message?: string;
+  reconciled?: boolean;
+  canForceStop?: boolean;
+  sessionId?: number;
+  resetConnectors?: number;
+  response?: unknown;
 }
 
 export interface CreateUserInput {
@@ -177,13 +211,25 @@ export const api = {
     ),
   remoteStop: (
     chargePointId: string,
-    payload: { sessionId?: number; externalTxId?: string },
+    payload: {
+      sessionId?: number;
+      externalTxId?: string;
+      connectorId?: number;
+      force?: boolean;
+    },
   ) =>
-    request<{ status: string; message?: string; response?: unknown }>(
+    request<RemoteStopResult>(
       `/api/chargers/${encodeURIComponent(chargePointId)}/remote-stop`,
       {
         method: 'POST',
         body: JSON.stringify(payload),
+      },
+    ),
+  resetConnectorStatus: (chargePointId: string, connectorId: number) =>
+    request<Connector>(
+      `/api/chargers/${encodeURIComponent(chargePointId)}/connectors/${connectorId}/reset-status`,
+      {
+        method: 'POST',
       },
     ),
   triggerMeter: (chargePointId: string, connectorNumber?: number) =>

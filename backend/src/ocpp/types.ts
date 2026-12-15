@@ -73,6 +73,7 @@ export interface RemoteStartParams {
 export interface RemoteStopParams {
   sessionId?: number;
   externalTxId?: string;
+  connectorId?: number;
 }
 
 export interface CostUpdatedParams {

@@ -150,6 +150,7 @@ export interface ChargingSessionWithDetails extends ChargingSession {
   ocpp_version: OcppVersion;
   charger_type: ChargerType;
   station_id: number;
+  charger_is_online?: number;
   station_name: string;
   cpo_name: string;
   cpo_gstin: string;

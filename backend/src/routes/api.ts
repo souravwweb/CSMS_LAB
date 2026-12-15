@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import {
   chargerRepo,
+  connectorRepo,
   cpoRepo,
   ocppLogRepo,
   sessionRepo,
@@ -12,6 +13,10 @@ import {
 import { eventBus } from '../events/eventBus.js';
 import {
   connectionRegistry,
+  emitConnectorStatus,
+  forceFinalizeActiveSession,
+  reconcileStaleConnectors,
+  resolveActiveSessionForStop,
   sendMeterSampleInterval,
   sendRemoteStart,
   sendRemoteStop,
@@ -170,6 +175,8 @@ const remoteStopSchema = z
   .object({
     sessionId: z.coerce.number().int().positive().optional(),
     externalTxId: z.string().trim().min(1).max(128).optional(),
+    connectorId: z.coerce.number().int().positive().optional(),
+    force: z.boolean().optional(),
   })
   .default({});
 
@@ -584,40 +591,199 @@ apiRouter.post('/chargers/:chargePointId/remote-stop', async (req, res) => {
   if (!data) return;
 
   const charger = chargerRepo.getByChargePointId(chargePointId);
-  if (!connectionRegistry.isConnected(chargePointId)) {
-    if (!charger) {
-      res.status(404).json({ error: `Charger "${chargePointId}" not found` });
+  const isConnected = connectionRegistry.isConnected(chargePointId);
+
+  if (!charger && !isConnected) {
+    res.status(404).json({
+      error: `Charger "${chargePointId}" not found`,
+      code: 'CHARGER_NOT_FOUND',
+    });
+    return;
+  }
+
+  const activeSession = resolveActiveSessionForStop(chargePointId, {
+    sessionId: data.sessionId,
+    externalTxId: data.externalTxId,
+    connectorId: data.connectorId,
+  });
+
+  if (!isConnected) {
+    if (activeSession && charger) {
+      if (data.force) {
+        forceFinalizeActiveSession(charger, activeSession, 'ForceStoppedOffline');
+        res.json({
+          status: 'ForceStopped',
+          reconciled: true,
+          sessionId: activeSession.id,
+          message: `Charger "${chargePointId}" was offline; session finalized and connector reset to Available`,
+        });
+        return;
+      }
+
+      res.status(409).json({
+        error: `Charger "${chargePointId}" is offline (no active OCPP WebSocket connection)`,
+        code: 'CHARGER_OFFLINE',
+        canForceStop: true,
+        sessionId: activeSession.id,
+      });
       return;
     }
-    res.status(409).json({
-      error: `Charger "${chargePointId}" is offline (no active OCPP WebSocket connection)`,
+
+    const resetConnectors = charger ? reconcileStaleConnectors(charger, data.connectorId) : [];
+    res.json({
+      status: 'AlreadyStopped',
+      reconciled: true,
+      resetConnectors: resetConnectors.length,
+      message: `Charger "${chargePointId}" is offline with no active transaction; connector state synced`,
+    });
+    return;
+  }
+
+  if (!activeSession) {
+    const resetConnectors = charger ? reconcileStaleConnectors(charger, data.connectorId) : [];
+    res.json({
+      status: 'AlreadyStopped',
+      reconciled: true,
+      resetConnectors: resetConnectors.length,
+      message:
+        resetConnectors.length > 0
+          ? `No active transaction for ${chargePointId}; connector status reset to Available`
+          : `No active transaction found for charger ${chargePointId}; already stopped`,
     });
     return;
   }
 
   try {
     const response = await sendRemoteStop(chargePointId, {
-      sessionId: data.sessionId,
-      externalTxId: data.externalTxId,
+      sessionId: activeSession.id,
+      externalTxId: activeSession.external_tx_id,
+      connectorId: data.connectorId,
     });
+    const cmdStatus = String(response.status ?? 'Accepted');
+
+    if (cmdStatus === 'Rejected') {
+      if (data.force && charger) {
+        forceFinalizeActiveSession(charger, activeSession, 'ForceStoppedAfterReject');
+        res.json({
+          status: 'ForceStopped',
+          reconciled: true,
+          sessionId: activeSession.id,
+          message: `Charger rejected remote stop; session force-finalized and connector reset`,
+          response,
+        });
+        return;
+      }
+
+      res.json({
+        status: 'Rejected',
+        canForceStop: true,
+        sessionId: activeSession.id,
+        message: `Charger "${chargePointId}" rejected remote stop; use Force Stop to clear the session`,
+        response,
+      });
+      return;
+    }
+
     res.json({
-      status: String(response.status ?? 'Accepted'),
+      status: cmdStatus,
       message: 'Remote stop command sent',
       response,
     });
   } catch (err) {
+    // Re-check in case StopTransaction / TransactionEvent(Ended) completed concurrently
+    const currentSession = sessionRepo.getRawById(activeSession.id);
+    if (!currentSession || currentSession.status !== 'ACTIVE') {
+      if (charger) {
+        reconcileStaleConnectors(charger, data.connectorId);
+      }
+      res.json({
+        status: 'AlreadyStopped',
+        reconciled: true,
+        sessionId: activeSession.id,
+        message: `Session for ${chargePointId} already completed`,
+      });
+      return;
+    }
+
+    if (data.force && charger) {
+      forceFinalizeActiveSession(charger, activeSession, 'ForceStoppedAfterError');
+      res.json({
+        status: 'ForceStopped',
+        reconciled: true,
+        sessionId: activeSession.id,
+        message: `OCPP stop failed; session force-finalized and connector reset to Available`,
+      });
+      return;
+    }
+
     if (err instanceof OcppRpcError) {
-      res.status(502).json({ error: err.message, code: err.code, details: err.details });
+      res.status(502).json({
+        error: err.message,
+        code: err.code,
+        canForceStop: true,
+        sessionId: activeSession.id,
+        details: err.details,
+      });
       return;
     }
     const msg = err instanceof Error ? err.message : 'Remote stop failed';
-    if (msg.includes('No active transaction')) {
-      res.status(404).json({ error: msg });
-      return;
-    }
     const status = msg.includes('timeout') ? 504 : 400;
-    res.status(status).json({ error: msg });
+    res.status(status).json({
+      error: msg,
+      canForceStop: true,
+      sessionId: activeSession.id,
+    });
   }
+});
+
+apiRouter.post('/chargers/:chargePointId/connectors/:connectorId/reset-status', (req, res) => {
+  const chargePointId = req.params.chargePointId?.trim();
+  if (!chargePointId) {
+    res.status(400).json({ error: 'chargePointId is required' });
+    return;
+  }
+
+  const connectorId = parsePositiveIntParam(req.params.connectorId, 'connectorId');
+  if (connectorId === null) {
+    res.status(400).json({ error: 'Invalid connectorId' });
+    return;
+  }
+
+  const charger = chargerRepo.getByChargePointId(chargePointId);
+  if (!charger) {
+    res.status(404).json({
+      error: `Charger "${chargePointId}" not found`,
+      code: 'CHARGER_NOT_FOUND',
+    });
+    return;
+  }
+
+  const targetConnector = charger.connectors.find((c) => c.id === connectorId);
+  if (!targetConnector) {
+    res.status(404).json({
+      error: `Connector ${connectorId} not found on charger "${chargePointId}"`,
+    });
+    return;
+  }
+
+  const active = sessionRepo.getActiveByChargerAndConnector(charger.id, targetConnector.id);
+  if (active) {
+    res.status(409).json({
+      error: `Connector #${targetConnector.connector_number} has an active session (#${active.id}); stop the session first`,
+      sessionId: active.id,
+    });
+    return;
+  }
+
+  const updated = connectorRepo.upsertStatus({
+    charger_id: charger.id,
+    evse_id: targetConnector.evse_id,
+    connector_number: targetConnector.connector_number,
+    status: 'Available',
+    error_code: 'NoError',
+  });
+  emitConnectorStatus(charger, updated);
+  res.json(updated);
 });
 
 apiRouter.post('/chargers/:chargePointId/trigger-meter', async (req, res) => {
@@ -627,9 +793,18 @@ apiRouter.post('/chargers/:chargePointId/trigger-meter', async (req, res) => {
     return;
   }
 
+  const charger = chargerRepo.getByChargePointId(chargePointId);
   if (!connectionRegistry.isConnected(chargePointId)) {
+    if (!charger) {
+      res.status(404).json({
+        error: `Charger "${chargePointId}" not found`,
+        code: 'CHARGER_NOT_FOUND',
+      });
+      return;
+    }
     res.status(409).json({
       error: `Charger "${chargePointId}" is offline (no active OCPP WebSocket connection)`,
+      code: 'CHARGER_OFFLINE',
     });
     return;
   }
@@ -660,9 +835,18 @@ apiRouter.post('/chargers/:chargePointId/sample-interval', async (req, res) => {
     return;
   }
 
+  const charger = chargerRepo.getByChargePointId(chargePointId);
   if (!connectionRegistry.isConnected(chargePointId)) {
+    if (!charger) {
+      res.status(404).json({
+        error: `Charger "${chargePointId}" not found`,
+        code: 'CHARGER_NOT_FOUND',
+      });
+      return;
+    }
     res.status(409).json({
       error: `Charger "${chargePointId}" is offline (no active OCPP WebSocket connection)`,
+      code: 'CHARGER_OFFLINE',
     });
     return;
   }
