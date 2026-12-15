@@ -1,5 +1,4 @@
 import http from 'node:http';
-import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { initDatabase } from './db/database.js';
@@ -14,36 +13,46 @@ initDatabase();
 const seeded = seedDatabaseIfEmpty();
 chargerRepo.markAllOffline();
 
-const corsOptions: cors.CorsOptions = {
-  origin: '*',
-  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-  exposedHeaders: ['*'],
-  optionsSuccessStatus: 204,
-};
+const ALLOWED_METHODS = 'GET, HEAD, PUT, PATCH, POST, DELETE, OPTIONS';
+const DEFAULT_ALLOWED_HEADERS =
+  'Origin, X-Requested-With, Content-Type, Accept, Authorization, Cache-Control, X-API-Key';
+const EXPOSED_HEADERS = 'X-Total-Count, X-Limit, Content-Type, Content-Disposition';
 
 const app = express();
 app.use((req: Request, res: Response, next: NextFunction) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS');
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  } else {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+
+  res.setHeader('Access-Control-Allow-Methods', ALLOWED_METHODS);
+
   const requestedHeaders = req.headers['access-control-request-headers'];
   res.setHeader(
     'Access-Control-Allow-Headers',
     typeof requestedHeaders === 'string' && requestedHeaders.trim()
       ? requestedHeaders
-      : '*'
+      : DEFAULT_ALLOWED_HEADERS
   );
-  res.setHeader('Access-Control-Expose-Headers', '*');
+
+  res.setHeader('Access-Control-Expose-Headers', EXPOSED_HEADERS);
+  res.setHeader('Access-Control-Max-Age', '86400');
+
   if (req.headers['access-control-request-private-network'] === 'true') {
     res.setHeader('Access-Control-Allow-Private-Network', 'true');
   }
+
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
   }
+
   next();
 });
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/openapi.json', (_req, res) => {

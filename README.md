@@ -1,5 +1,7 @@
 # CSMS Lab — Multi-CPO EV Charging Station Management System
 
+For a complete walkthrough of the backend, frontend, protocols, billing, and operator flows, read [PROJECT_GUIDE.md](./PROJECT_GUIDE.md). The guide explains the current code and marks the places where this README is out of date.
+
 A full-stack EV Charging Station Management System (CSMS) supporting **OCPP 1.6J**, **OCPP 2.0.1**, and **OCPP 2.1** simultaneously over a single WebSocket gateway, paired with real-time Time-of-Day (ToD) INR (`₹`) billing, GST (18% CGST + SGST) invoicing, prepaid RFID wallets, and a live React operator console.
 
 ---
