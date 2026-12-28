@@ -908,6 +908,136 @@
       }
     }
 
+    .lifecycle-timeline {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .lifecycle-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      color: hsl(var(--primary));
+      opacity: 0.75;
+    }
+
+    .lifecycle-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .lifecycle-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .step-num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: calc(var(--radius) - 2px);
+      background-color: hsl(var(--primary) / 0.12);
+      border: 1px solid hsl(var(--primary) / 0.35);
+      color: hsl(var(--primary));
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .flow-diagram-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--secondary) / 0.55);
+    }
+
+    .flow-seq {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      font-size: 0.76rem;
+    }
+
+    .flow-seq-tag {
+      padding: 2px 6px;
+      border-radius: 9999px;
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--background));
+      color: hsl(var(--muted-foreground));
+      font-size: 0.68rem;
+      white-space: nowrap;
+    }
+
+    .seq-node {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--card));
+      color: hsl(var(--foreground));
+      white-space: nowrap;
+    }
+
+    .seq-node.tone-csms {
+      border-color: hsl(var(--tone-ocpp) / 0.5);
+      background-color: hsl(var(--tone-ocpp) / 0.1);
+    }
+
+    .seq-node.tone-ocpi {
+      border-color: hsl(var(--tone-ocpi) / 0.5);
+      background-color: hsl(var(--tone-ocpi) / 0.1);
+    }
+
+    .seq-node.tone-ev {
+      border-color: hsl(var(--tone-ev) / 0.5);
+      background-color: hsl(var(--tone-ev) / 0.1);
+    }
+
+    .seq-node.tone-sse {
+      border-color: hsl(var(--tone-sse) / 0.5);
+      background-color: hsl(var(--tone-sse) / 0.1);
+    }
+
+    .seq-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      border: 1px dashed hsl(var(--primary) / 0.55);
+      background-color: hsl(var(--primary) / 0.08);
+      color: hsl(var(--foreground));
+      font-size: 0.71rem;
+      white-space: nowrap;
+    }
+
+    .seq-arrow {
+      display: inline-flex;
+      align-items: center;
+      color: hsl(var(--primary));
+      flex-shrink: 0;
+    }
+
+    .lifecycle-spacer {
+      margin-top: 14px;
+    }
+
     @media (max-width: 768px) {
       .grid-2,
       .grid-3,
@@ -982,6 +1112,14 @@
         <a class="nav-link" href="#notes">
           <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
           Notes
+        </a>
+        <a class="nav-link" href="#handshake">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span>
+          Handshake
+        </a>
+        <a class="nav-link" href="#ocpp-lifecycle">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          Steps
         </a>
         <a class="nav-link" href="#layers">
           <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
@@ -1097,6 +1235,18 @@
         <button class="scenario-btn" type="button" data-scenario="panelControl">
           <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
           Operator Panel Control
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="rfidAuth">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          5. RFID Card Authorization
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="qrScan">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M18 18h3v3h-3z"/><path d="M14 20h2"/></svg></span>
+          6. QR Code Scan Validation
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="multiCpo">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          7. Multi-CPO Vendor Routing
         </button>
       </div>
 
@@ -1362,6 +1512,636 @@
             <li>Not yet built: <span class="mono">credentials</span> handshake module and <span class="mono">Authorization: Token</span> middleware.</li>
             <li>Not yet built: async HTTP callback to the partner's <span class="mono">response_url</span> after dispatching commands.</li>
             <li>Not yet built: outbound webhook pushes when sessions, locations, or CDRs change.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="handshake" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg></span>
+            Handshake Process (OCPP &amp; OCPI)
+          </h2>
+          <p class="section-sub">How chargers and roaming partners establish a trusted, live connection before any charging command runs.</p>
+        </div>
+        <span class="pill pill-primary mono">2 Handshakes</span>
+      </div>
+
+      <!-- Block 1: OCPP WebSocket Handshake (Built in This Repo) -->
+      <div class="info-card">
+        <div class="lifecycle-card-head">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+            1. OCPP WebSocket Handshake (Charger ↔ CSMS)
+          </h3>
+          <span class="pill pill-sse mono">Built in This Repo</span>
+        </div>
+
+        <div class="lifecycle-timeline">
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">01</span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">GET /ocpp/{chargePointId}</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Connect URL:</strong> Opens <span class="mono">ws://</span> or <span class="mono">wss://</span> over Transmission Control Protocol (<span class="mono">TCP</span>). Must be strictly one path segment, else HTTP <span class="mono">404</span>.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">02</span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Sec-WebSocket-Protocol</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Pick Protocol:</strong> CSMS chooses <strong><span class="mono">ocpp2.1</span> &gt; <span class="mono">ocpp2.0.1</span> &gt; <span class="mono">ocpp1.6</span></strong>. Missing or invalid returns HTTP <span class="mono">400</span>.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">03</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">101 Switching Protocols</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Switch to Live Socket:</strong> Persistent two-way WebSocket stays open; CSMS runs <strong>30 s ping/pong</strong> liveness checks.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">04</span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">BootNotification</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Introduce Charger:</strong> Sends model, vendor, and serial number; unknown chargers are <strong>auto-registered</strong> in SQLite.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">05</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Accepted</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-ev">Charger (Available)</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Ready for Charging:</strong> Returns server clock and <span class="mono">Heartbeat</span> interval; charger sends <span class="mono">StatusNotification</span> (<span class="mono">Available</span>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <ul class="clean-list lifecycle-spacer">
+          <li><em>Security note: No HTTP Basic Auth or Transport Layer Security (<span class="mono">TLS</span>) client certificate check is enforced yet in this repo.</em></li>
+        </ul>
+      </div>
+
+      <!-- Block 2: OCPI 2.2.1 Credentials Handshake (Standard · Not Built Yet) -->
+      <div class="info-card lifecycle-spacer">
+        <div class="lifecycle-card-head">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            2. OCPI 2.2.1 Credentials Handshake (Partner ↔ CSMS)
+          </h3>
+          <span class="pill pill-ocpi mono">OCPI Standard · Not Built Yet</span>
+        </div>
+
+        <div class="lifecycle-timeline">
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">01</span>
+              <span class="seq-node tone-ocpi">Partner</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Token A (manual)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Share Temp Key:</strong> Temporary setup token (<span class="mono">Token A</span>) shared offline once.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">02</span>
+              <span class="seq-node tone-ocpi">Partner</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">GET /versions</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Discover Endpoints:</strong> Finds <span class="mono">/ocpi/2.2.1</span> URLs (<span class="mono">locations</span>, <span class="mono">tariffs</span>, <span class="mono">sessions</span>, <span class="mono">cdrs</span>, <span class="mono">tokens</span>, <span class="mono">commands</span>).</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">03</span>
+              <span class="seq-node tone-ocpi">Partner</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">POST /credentials</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Swap Permanent Keys:</strong> Exchanges permanent <span class="mono">Token B</span> / <span class="mono">Token C</span> for ongoing requests.</li>
+            </ul>
+          </div>
+
+          <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="step-num-pill">04</span>
+              <span class="seq-node tone-ocpi">Partner</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Authorization: Token ...</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Authenticated Roaming:</strong> Every live OCPI request carries the permanent token.</li>
+            </ul>
+          </div>
+        </div>
+
+        <ul class="clean-list lifecycle-spacer">
+          <li><em>Repo note: In this repo, <span class="mono">/ocpi/2.2.1/*</span> currently runs without the <span class="mono">credentials</span> module or <span class="mono">Token</span> header checks.</em></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="ocpp-lifecycle" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            10-Step OCPP Flow, Quick Memory &amp; Multi-CPO Guide
+          </h2>
+          <p class="section-sub">Read straight down from 01 to 10. Every step shows the exact message arrow diagram and short bullet notes.</p>
+        </div>
+        <span class="pill pill-primary mono">01 → 10 Vertical Flow</span>
+      </div>
+
+      <div class="lifecycle-timeline">
+        <!-- Step 01 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">01</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+              <h3 class="card-title-row">Connect &amp; Boot (Idle Setup)</h3>
+            </div>
+            <span class="pill pill-ocpp mono">Charger → CSMS</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">BootNotification</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS (Accepted)</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StatusNotification (Available)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Opens persistent WebSocket at <span class="mono">wss://&lt;csms&gt;/ocpp/{chargePointId}</span>.</li>
+            <li>New chargers auto-register on <span class="mono">BootNotification</span> and receive <span class="mono">Accepted</span>.</li>
+            <li>Keeps link alive with periodic <span class="mono">Heartbeat</span> messages.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 02 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">02</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+              <h3 class="card-title-row">Plug In Cable</h3>
+            </div>
+            <span class="pill pill-ocpp mono">Charger → CSMS</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node tone-ev">EV</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Plug In (PP/CP)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StatusNotification (Preparing / Occupied)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Proximity Pilot / Control Pilot (<span class="mono">PP/CP</span>) pins detect the gun (no power yet).</li>
+            <li>Reports <span class="mono">Preparing</span> in <span class="mono">1.6J</span> or <span class="mono">Occupied</span> in <span class="mono">2.0.1</span> / <span class="mono">2.1</span>.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 03 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">03</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <h3 class="card-title-row">Authorize User</h3>
+            </div>
+            <span class="pill pill-primary mono">Both Paths</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">RFID</span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Authorize</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Accepted / Blocked</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">App / QR</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">RemoteStartTransaction / RequestStartTransaction</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Accepted</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>RFID:</strong> checks <span class="mono">idTag</span> / <span class="mono">idToken</span> against <span class="mono">ev_users.is_blocked</span>.</li>
+            <li><strong>App / Quick Response (<span class="mono">QR</span>):</strong> CSMS validates user first, then commands charger remotely.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 04 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">04</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+              <h3 class="card-title-row">Start Charging (Power On)</h3>
+            </div>
+            <span class="pill pill-ocpp mono">Charger → CSMS</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StartTransaction / TransactionEvent(Started)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StatusNotification (Charging)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Locks connector, closes relay, and starts electricity delivery.</li>
+            <li>Creates <span class="mono">ACTIVE</span> row in SQLite with <span class="mono">transactionId</span> and <span class="mono">meterStart</span>.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 05 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">05</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+              <h3 class="card-title-row">Stream Live Telemetry &amp; Cost</h3>
+            </div>
+            <span class="pill pill-primary mono">Both</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">MeterValues / TransactionEvent(Updated)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">CostUpdated (2.x optional)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Streams cumulative <span class="mono">Wh</span>, live power (<span class="mono">W</span>), and battery <span class="mono">SoC %</span>.</li>
+            <li>CSMS updates running INR bill and pushes live <span class="mono">SSE</span> metrics to the panel.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 06 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">06</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></span>
+              <h3 class="card-title-row">Pause Charging (Session Open)</h3>
+            </div>
+            <span class="pill pill-primary mono">OCPP Standard</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">CSMS</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">SetChargingProfile (0 A / 0 W)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger (SuspendedEVSE)</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">Car</span>
+              <span class="seq-node tone-ev">EV stops draw</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger (SuspendedEV)</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Pauses power temporarily without ending the charging session.</li>
+            <li>Status switches to <span class="mono">SuspendedEVSE</span> (charger pause) or <span class="mono">SuspendedEV</span> (car pause).</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 07 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">07</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+              <h3 class="card-title-row">Resume Charging</h3>
+            </div>
+            <span class="pill pill-primary mono">OCPP Standard</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">CSMS</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">SetChargingProfile / ClearChargingProfile</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-ev">Charger (Charging)</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">Car</span>
+              <span class="seq-node tone-ev">EV resumes draw</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-ev">Charger (Charging)</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Restores power limit or clears the pause profile on the charger.</li>
+            <li>Same session continues with status back to <span class="mono">Charging</span>.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 08 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">08</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></span>
+              <h3 class="card-title-row">Trigger Stop</h3>
+            </div>
+            <span class="pill pill-primary mono">Both Paths</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">App / Auto</span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">RemoteStopTransaction / RequestStopTransaction</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Accepted</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+            <div class="flow-seq mono">
+              <span class="flow-seq-tag">Local / EV</span>
+              <span class="seq-node tone-ev">RFID / Stop Button / 100% EV</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Remote:</strong> app tap, panel click, or low-wallet auto-stop sends stop command with <span class="mono">transactionId</span>.</li>
+            <li><strong>Local:</strong> driver taps RFID again, presses Stop/Emergency Stop, or EV reaches 100%.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 09 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">09</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></span>
+              <h3 class="card-title-row">End Transaction &amp; Finalize Bill</h3>
+            </div>
+            <span class="pill pill-ocpp mono">Charger → CSMS</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StopTransaction / TransactionEvent(Ended)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">Bill + GST + Invoice</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Cuts power, unlocks gun, and sends final <span class="mono">meterStop</span> and <span class="mono">reason</span>.</li>
+            <li>CSMS marks session <span class="mono">COMPLETED</span>, deducts wallet once, and saves GST invoice.</li>
+          </ul>
+        </div>
+
+        <div class="lifecycle-connector" aria-hidden="true"><svg class="ico-svg" width="18" height="18" viewBox="0 0 24 24"><line x1="12" y1="4" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg></div>
+
+        <!-- Step 10 -->
+        <div class="info-card">
+          <div class="lifecycle-card-head">
+            <div class="lifecycle-title-group">
+              <span class="step-num-pill mono">10</span>
+              <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <h3 class="card-title-row">Unplug &amp; Return to Idle</h3>
+            </div>
+            <span class="pill pill-ocpp mono">Charger → CSMS</span>
+          </div>
+          <div class="flow-diagram-box">
+            <div class="flow-seq mono">
+              <span class="seq-node tone-ev">EV Unplugs</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node">Charger</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-msg">StatusNotification (Finishing → Available)</span>
+              <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+              <span class="seq-node tone-csms">CSMS</span>
+            </div>
+          </div>
+          <ul class="clean-list">
+            <li>Shows <span class="mono">Finishing</span> (<span class="mono">1.6J</span>) while the gun is still plugged in after stop.</li>
+            <li>Returns to <span class="mono">Available</span> once the cable is removed and holstered.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3 Quick-Memory Cards (bulleted) -->
+      <div class="grid-3 lifecycle-spacer">
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+            What is Heartbeat used for?
+          </h3>
+          <ul class="clean-list">
+            <li>Proves the charger is alive and online.</li>
+            <li>Syncs charger clock with the CSMS server.</li>
+            <li>Repo also runs a <strong>30 s WebSocket ping/pong</strong>; no reply marks charger <strong>Offline</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+            How do we know Charger Status?
+          </h3>
+          <ul class="clean-list">
+            <li>Charger pushes <span class="mono">StatusNotification</span> on every change.</li>
+            <li>States: <span class="mono">Available</span>, <span class="mono">Preparing</span>/<span class="mono">Occupied</span>, <span class="mono">Charging</span>, <span class="mono">SuspendedEV</span>, <span class="mono">SuspendedEVSE</span>, <span class="mono">Finishing</span>, <span class="mono">Faulted</span>, <span class="mono">Unavailable</span>.</li>
+            <li>Saved in SQLite and pushed live to panel via <span class="mono">SSE</span>.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            How does Authorization work?
+          </h3>
+          <ul class="clean-list">
+            <li><strong>RFID:</strong> <span class="mono">Authorize</span> checks <span class="mono">ev_users.is_blocked</span> (<span class="mono">Blocked</span> vs <span class="mono">Accepted</span>).</li>
+            <li>Unknown RFID tags start as guest sessions in this repo.</li>
+            <li><strong>App / QR:</strong> CSMS validates first, then sends <span class="mono">RemoteStartTransaction</span> / <span class="mono">RequestStartTransaction</span>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Multi-CPO Integration Card with Visual Arrow Diagrams -->
+      <div class="info-card lifecycle-spacer">
+        <div class="lifecycle-card-head">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            Multiple CPOs With Their Own Management Systems
+          </h3>
+          <span class="pill pill-ocpi mono">Multi-CPO Arrow Flow</span>
+        </div>
+        <div class="flow-diagram-box">
+          <div class="flow-seq mono">
+            <span class="flow-seq-tag">Shared CSMS</span>
+            <span class="seq-node tone-sse">Portal (cpo_id)</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-msg">REST</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-node tone-csms">CSMS</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-msg">OCPP (WS)</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-node">Vendor A Charger</span>
+          </div>
+          <div class="flow-seq mono">
+            <span class="flow-seq-tag">External CPO</span>
+            <span class="seq-node tone-sse">Portal (cpo_id)</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-msg">REST</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-node tone-csms">CSMS</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-msg">OCPI 2.2.1</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-node tone-ocpi">Vendor B CSMS</span>
+            <span class="seq-arrow" aria-hidden="true"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+            <span class="seq-node">Vendor B Charger</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <ul class="clean-list">
+            <li><strong>Option A — Shared CSMS (Built-in Multi-Tenant):</strong> each CPO gets a <span class="mono">cpo_tenants</span> row.</li>
+            <li>Stations, tariffs, chargers, and sessions carry <span class="mono">cpo_id</span> for top-dropdown filtering.</li>
+          </ul>
+          <ul class="clean-list">
+            <li><strong>Option B — External CPO CSMS (OCPI 2.2.1):</strong> server-to-server HTTP REST exchange for <span class="mono">locations</span>, <span class="mono">tariffs</span>, <span class="mono">sessions</span>, <span class="mono">cdrs</span>, <span class="mono">tokens</span>, and <span class="mono">commands</span>.</li>
+            <li>Production roaming needs <span class="mono">credentials</span> handshake, <span class="mono">Token</span> auth, and async <span class="mono">response_url</span> callbacks.</li>
           </ul>
         </div>
       </div>
@@ -1764,6 +2544,55 @@
           { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStopTransaction', chip: 'RemoteStop', title: 'Gateway Stops Charger', keyword: 'RemoteStopTransaction', channel: 'OCPP WebSocket', desc: 'The charger receives the stop command, ends delivery, and reports final meter values.', badges: { charger: { text: 'Available', tone: 'tone-ev' } } },
           { from: 'csms', to: 'db', tone: 'db', label: 'SQL · COMPLETED + Invoice', chip: 'COMPLETED', title: 'Backend Finalizes Session & GST', keyword: 'COMPLETED', channel: 'SQLite WAL', desc: 'The session is marked COMPLETED with invoice number and wallet deduction.', badges: { db: { text: 'COMPLETED', tone: 'tone-db' } } },
           { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_ended', chip: 'SSE Ended', title: 'Panel Displays Final Invoice', keyword: 'session_ended', channel: 'SSE Stream', desc: 'Operators see the completed session toast and can open the printable GST invoice.', badges: { panel: { text: 'Done', tone: 'tone-sse' } } }
+        ],
+        rfidAuth: [
+          { from: 'ev', to: 'charger', tone: 'ev', label: 'EV Cable · Plug In Cable', chip: 'Plug In', title: 'Driver Plugs Gun Into Vehicle', keyword: 'Preparing / Occupied', channel: 'EV Cable', desc: 'Cable PP/CP pins detect the connection (StatusNotification Preparing in 1.6J; Occupied in 2.0.1 / 2.1).', badges: { ev: { text: 'Plugged', tone: 'tone-ev' }, charger: { text: 'Preparing', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Authorize', chip: 'Authorize', title: 'Driver Taps RFID Card', keyword: 'Authorize', channel: 'OCPP WebSocket', desc: 'Charger sends the tapped RFID card idTag / idToken to the CSMS gateway for authorization.', badges: { charger: { text: 'Checking', tone: 'tone-ocpp' }, gateway: { text: 'Authorize In', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Check Card', chip: 'Check Card', title: 'Gateway Passes Tag to Backend', keyword: 'Verify Tag', channel: 'In-Process Call', desc: 'The protocol adapter forwards the RFID tag to the CSMS backend to check account status.', badges: { csms: { text: 'Checking Tag', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Check ev_users', chip: 'Check ev_users', title: 'Check Block Status & Wallet', keyword: 'ev_users.is_blocked', channel: 'SQLite WAL', desc: 'Checks is_blocked and wallet balance in ev_users. Note: unknown tags are accepted as guest sessions in this repo.', badges: { db: { text: 'Query Tag', tone: 'tone-db' } } },
+          { from: 'db', to: 'csms', tone: 'db', label: 'SQL · Card Valid', chip: 'Card Valid', title: 'Driver Tag Approved', keyword: 'Accepted / Blocked', channel: 'SQLite WAL', desc: 'Database returns user record: allowed if active (or Blocked if is_blocked is enabled).', badges: { db: { text: 'Valid', tone: 'tone-db' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Accepted', chip: 'Approved', title: 'Backend Approves Card', keyword: 'Accepted', channel: 'In-Process Call', desc: 'Backend sends Accepted decision back to the OCPP Gateway.', badges: { csms: { text: 'Approved', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Charger Unlocks & Closes Relay', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'Charger receives Accepted, locks the connector, and prepares power delivery.', badges: { charger: { text: 'Starting', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StartTransaction', chip: 'StartTx', title: 'Charger Starts Session', keyword: 'StartTransaction', channel: 'OCPP WebSocket', desc: 'Charger sends StartTransaction (1.6J) or TransactionEvent (Started, 2.x) to report charging start.', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Session ACTIVE', chip: 'ACTIVE', title: 'Reports Active Session', keyword: 'ACTIVE', channel: 'In-Process Call', desc: 'Gateway notifies backend that the authorized RFID session is now ACTIVE.', badges: { csms: { text: 'Opening Row', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Save ACTIVE', chip: 'Save ACTIVE', title: 'Creates Charging Session Row', keyword: 'SQL INSERT', channel: 'SQLite WAL', desc: 'Database creates the new ACTIVE charging session linked to the RFID tag and tariff.', badges: { db: { text: 'ACTIVE Saved', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_started', chip: 'SSE Started', title: 'Operator Panel Updates Live', keyword: 'session_started', channel: 'SSE Stream', desc: 'Operator screens immediately display the new live RFID charging session.', badges: { panel: { text: 'Live Start', tone: 'tone-sse' } } },
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'EV Cable · Power Flow', chip: 'Power On', title: 'Electricity Flows to Car', keyword: 'Charging', channel: 'EV Cable', desc: 'Power flows through the locked cable into the Electric Vehicle battery.', badges: { ev: { text: 'Charging', tone: 'tone-ev' }, charger: { text: 'Charging', tone: 'tone-ev' } } }
+        ],
+        qrScan: [
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'EV Cable · Cable Ready', chip: 'Cable Ready', title: 'Driver Plugs In & Checks QR', keyword: 'QR Sticker', channel: 'EV Cable', desc: 'Driver plugs in the cable and views the charger Quick Response (QR) sticker (locationId + evseId).', badges: { ev: { text: 'Plugged', tone: 'tone-ev' }, charger: { text: 'Preparing', tone: 'tone-ocpp' } } },
+          { from: 'app', to: 'ocpi', tone: 'ocpi', label: 'App API · Scan QR & Verify', chip: 'Scan QR', title: 'Driver Scans QR in eMSP App', keyword: 'QR SCAN', channel: 'App API', desc: 'Driver scans the charger QR code inside the eMSP mobile app, sending station ID and driver account to the partner server.', badges: { app: { text: 'QR Scanned', tone: 'tone-ocpi' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · POST /tokens/authorize', chip: 'Authorize', title: 'Partner Requests Token Validation', keyword: 'POST /tokens/authorize', channel: 'OCPI 2.2.1 HTTP POST', desc: 'Partner asks our CSMS over OCPI 2.2.1 to validate the driver token and target station.', badges: { ocpi: { text: 'Validating', tone: 'tone-ocpi' }, csms: { text: 'Checking', tone: 'tone-ocpi' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Verify Token & Station', chip: 'DB Verify', title: 'Check Driver, Wallet & Connector', keyword: 'Available / Preparing', channel: 'SQLite WAL', desc: 'Checks driver status, wallet, and confirms the scanned connector is Available or Preparing.', badges: { db: { text: 'Verifying', tone: 'tone-db' } } },
+          { from: 'db', to: 'csms', tone: 'db', label: 'SQL · ALLOWED', chip: 'ALLOWED', title: 'Validation Succeeds', keyword: 'ALLOWED', channel: 'SQLite WAL', desc: 'Database confirms validation succeeded (returns BLOCKED if the token is restricted).', badges: { db: { text: 'ALLOWED', tone: 'tone-ev' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · ALLOWED', chip: 'OCPI ALLOWED', title: 'Return Approval to Partner', keyword: 'ALLOWED', channel: 'OCPI 2.2.1 HTTP', desc: 'CSMS replies ALLOWED over OCPI so the partner knows the QR scan is valid.', badges: { ocpi: { text: 'ALLOWED', tone: 'tone-ev' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · START_SESSION', chip: 'START_SESSION', title: 'Partner Sends Remote Start', keyword: 'START_SESSION', channel: 'OCPI 2.2.1 HTTP POST', desc: 'Partner sends START_SESSION with location, EVSE, and connector details from the QR code.', badges: { ocpi: { text: 'Start Sent', tone: 'tone-ocpi' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Start Command', chip: 'Start Cmd', title: 'Forward Start Request to Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'Backend selects the charger adapter and forwards the remote start command to the OCPP Gateway.', badges: { gateway: { text: 'Routing', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStartTransaction', chip: 'RemoteStart', title: 'Send Remote Start to Charger', keyword: 'RemoteStartTransaction', channel: 'OCPP WebSocket', desc: 'Sends RemoteStartTransaction (1.6J) or RequestStartTransaction (2.0.1 / 2.1) to the charger.', badges: { charger: { text: 'Starting', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Charger Accepts Command', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'Charger replies Accepted over WebSocket.', badges: { charger: { text: 'Preparing', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Accepted', chip: 'Cmd Ack', title: 'Gateway Confirms Accepted', keyword: 'Accepted', channel: 'In-Process Call', desc: 'Gateway notifies the CSMS backend that the command was accepted.', badges: { csms: { text: 'Accepted', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · ACCEPTED', chip: 'OCPI ACCEPTED', title: 'Acknowledge Start to Partner', keyword: 'ACCEPTED', channel: 'OCPI 2.2.1 HTTP', desc: 'CSMS immediately returns ACCEPTED to the eMSP partner server.', badges: { ocpi: { text: 'Accepted', tone: 'tone-ocpi' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StartTransaction', chip: 'StartTx', title: 'Charger Locks Cable & Starts', keyword: 'StartTransaction', channel: 'OCPP WebSocket', desc: 'Charger locks the gun, begins delivering power, and sends StartTransaction (or TransactionEvent Started).', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Session ACTIVE', chip: 'ACTIVE', title: 'Gateway Reports Session Live', keyword: 'ACTIVE', channel: 'In-Process Call', desc: 'Backend prepares the active charging session row.', badges: { csms: { text: 'Opening Row', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Save ACTIVE', chip: 'Save ACTIVE', title: 'Save New Session in Database', keyword: 'ACTIVE', channel: 'SQLite WAL', desc: 'Inserts the ACTIVE session linked to the driver and QR-scanned connector.', badges: { db: { text: 'ACTIVE Saved', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_started', chip: 'SSE Started', title: 'Operator Panel Shows Active Session', keyword: 'session_started', channel: 'SSE Stream', desc: 'Operators see the QR-initiated session start live without refreshing.', badges: { panel: { text: 'Live Start', tone: 'tone-sse' } } },
+          { from: 'ocpi', to: 'app', tone: 'ocpi', label: 'App API · Charging Started', chip: 'App Live', title: 'Driver App Shows Live Screen', keyword: 'Charging', channel: 'App API', desc: 'The eMSP mobile app switches to the live charging progress screen.', badges: { app: { text: 'Charging', tone: 'tone-ev' } } }
+        ],
+        multiCpo: [
+          { from: 'panel', to: 'csms', tone: 'sse', label: 'REST · Select CPO & Start', chip: 'Select CPO', title: 'Operator Picks CPO Vendor in Portal', keyword: 'cpo_id', channel: 'REST API', desc: 'Operator selects a CPO vendor from the top portal dropdown (cpo_id) and clicks Start.', badges: { panel: { text: 'Vendor A', tone: 'tone-sse' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Check cpo_tenants', chip: 'Check Tenant', title: 'Lookup Internal vs External CPO', keyword: 'cpo_tenants', channel: 'SQLite WAL', desc: 'Backend checks whether the charger belongs to our internal CSMS or an external partner CPO.', badges: { db: { text: 'Lookup CPO', tone: 'tone-db' } } },
+          { from: 'db', to: 'csms', tone: 'db', label: 'SQL · Route: Internal', chip: 'Internal CPO', title: 'Vendor A Managed Directly', keyword: 'cpo_id', channel: 'SQLite WAL', desc: 'Vendor A chargers connect directly to our CSMS under their cpo_id tenant.', badges: { db: { text: 'Internal OK', tone: 'tone-ev' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Vendor A Start', chip: 'Vendor A Cmd', title: 'Route to Internal OCPP Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'CSMS dispatches Vendor A start command to our own OCPP Gateway.', badges: { gateway: { text: 'Vendor A', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStartTransaction', chip: 'RemoteStart', title: 'Start Vendor A Charger Directly', keyword: 'RemoteStartTransaction', channel: 'OCPP WebSocket', desc: 'Gateway starts Vendor A charger directly over its live WebSocket connection.', badges: { charger: { text: 'Vendor A On', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Vendor A Charger Accepts', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'Vendor A charger replies Accepted and begins power delivery.', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Session ACTIVE', chip: 'A ACTIVE', title: 'Confirm Vendor A Session', keyword: 'ACTIVE', channel: 'In-Process Call', desc: 'Gateway notifies backend that Vendor A session is now ACTIVE.', badges: { csms: { text: 'A: ACTIVE', tone: 'tone-ev' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · Vendor A Live', chip: 'SSE Vendor A', title: 'Portal Shows Vendor A Live', keyword: 'session_started', channel: 'SSE Stream', desc: 'Our single Management Panel displays Vendor A charging live.', badges: { panel: { text: 'Vendor A Live', tone: 'tone-sse' } } },
+          { from: 'panel', to: 'csms', tone: 'sse', label: 'REST · Vendor B Roaming', chip: 'Select B', title: 'Operator Switches to Vendor B', keyword: 'OCPI Roaming', channel: 'REST API', desc: 'Operator switches to Vendor B (an external CPO running its own CSMS) and triggers start/sync.', badges: { panel: { text: 'Vendor B', tone: 'tone-ocpi' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · START_SESSION', chip: 'OCPI Out', title: 'Route Over OCPI 2.2.1 to Vendor B', keyword: 'START_SESSION', channel: 'OCPI 2.2.1 HTTP POST', desc: 'External CPOs run their own chargers and exchange locations, tariffs, sessions, cdrs, tokens, and commands server-to-server via OCPI 2.2.1.', badges: { ocpi: { text: 'Vendor B CSMS', tone: 'tone-ocpi' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · ACCEPTED + Session', chip: 'B Synced', title: 'Vendor B Accepts & Sends Updates', keyword: 'ACCEPTED', channel: 'OCPI 2.2.1 HTTP', desc: 'Vendor B CSMS accepts the roaming command and reports live session updates back over OCPI.', badges: { csms: { text: 'B: ACTIVE', tone: 'tone-ocpi' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Save & Reconcile', chip: 'DB Reconcile', title: 'Store Unified Multi-CPO Records', keyword: 'cpo_id', channel: 'SQLite WAL', desc: 'Stores unified session and billing records tagged by each vendor cpo_id.', badges: { db: { text: 'A + B Saved', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · Unified Portal View', chip: 'A + B Live', title: 'Both Vendors in One Portal', keyword: 'Unified View', channel: 'SSE Stream', desc: 'Both Vendor A (internal OCPP) and Vendor B (external OCPI) appear together in our single Management Panel.', badges: { panel: { text: 'A + B Live', tone: 'tone-sse' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · GET /cdrs', chip: 'GET /cdrs', title: 'CDR Settles Roaming Between CPOs', keyword: 'CDR', channel: 'OCPI 2.2.1 HTTP GET', desc: 'Final Charge Detail Record (CDR) settles energy and cost between both CPO management systems.', badges: { ocpi: { text: 'CDR Settled', tone: 'tone-ocpi' }, db: { text: 'Settled', tone: 'tone-db' } } }
         ]
       };
 
