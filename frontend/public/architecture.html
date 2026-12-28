@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSMS Architecture Presentation — OCPP &amp; OCPI 2.2.1</title>
+  <style>
+    :root {
+      --background: 0 0% 99%;
+      --foreground: 224 18% 10%;
+      --card: 0 0% 100%;
+      --card-foreground: 224 18% 10%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 224 18% 10%;
+      --primary: 221 83% 53%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 220 14% 96%;
+      --secondary-foreground: 224 14% 18%;
+      --muted: 220 14% 96%;
+      --muted-foreground: 220 9% 46%;
+      --accent: 220 14% 95%;
+      --accent-foreground: 224 18% 12%;
+      --destructive: 0 72% 51%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 220 13% 90%;
+      --input: 220 13% 88%;
+      --ring: 221 83% 53%;
+      --radius: 0.5rem;
+
+      --tone-ocpi: 262 60% 48%;
+      --tone-ocpp: 221 83% 53%;
+      --tone-sse: 162 62% 36%;
+      --tone-db: 32 82% 44%;
+      --tone-ev: 142 64% 36%;
+      --tone-warn: 28 84% 46%;
+    }
+
+    .dark {
+      --background: 224 16% 6%;
+      --foreground: 210 20% 96%;
+      --card: 224 14% 8.5%;
+      --card-foreground: 210 20% 96%;
+      --popover: 224 14% 8.5%;
+      --popover-foreground: 210 20% 96%;
+      --primary: 217 91% 60%;
+      --primary-foreground: 224 16% 6%;
+      --secondary: 224 12% 13%;
+      --secondary-foreground: 210 20% 92%;
+      --muted: 224 12% 13%;
+      --muted-foreground: 218 11% 60%;
+      --accent: 224 12% 15%;
+      --accent-foreground: 210 20% 96%;
+      --destructive: 0 62% 48%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 224 12% 16%;
+      --input: 224 12% 18%;
+      --ring: 217 91% 60%;
+
+      --tone-ocpi: 262 80% 72%;
+      --tone-ocpp: 217 91% 65%;
+      --tone-sse: 162 68% 52%;
+      --tone-db: 34 90% 60%;
+      --tone-ev: 142 64% 52%;
+      --tone-warn: 30 92% 62%;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-color: hsl(var(--border));
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 15px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ico-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      line-height: 0;
+    }
+
+    .ico-sm { display: inline-flex; }
+    .ico-md { display: inline-flex; }
+    .ico-lg { display: inline-flex; }
+
+    .ico-svg {
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background-color: hsl(var(--card));
+      border-bottom: 1px solid hsl(var(--border));
+    }
+
+    .header-inner {
+      width: 96%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      border-radius: var(--radius);
+      background-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      color: hsl(var(--foreground));
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: hsl(var(--muted-foreground));
+      margin: 0;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid transparent;
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .nav-link:hover {
+      background-color: hsl(var(--accent));
+      color: hsl(var(--accent-foreground));
+      border-color: hsl(var(--border));
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+
+    .theme-btn:hover {
+      background-color: hsl(var(--accent));
+    }
+
+    .page-shell {
+      width: 96%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 20px 0 48px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .intro-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px;
+      background-color: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+    }
+
+    .intro-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      color: hsl(var(--foreground));
+    }
+
+    .intro-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: hsl(var(--muted-foreground));
+      max-width: 100%;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    .pill-primary {
+      border-color: hsl(var(--tone-ocpp));
+      color: hsl(var(--tone-ocpp));
+      background-color: hsl(var(--card));
+    }
+
+    .pill-ocpi {
+      border-color: hsl(var(--tone-ocpi));
+      color: hsl(var(--tone-ocpi));
+      background-color: hsl(var(--card));
+    }
+
+    .pill-sse {
+      border-color: hsl(var(--tone-sse));
+      color: hsl(var(--tone-sse));
+      background-color: hsl(var(--card));
+    }
+
+    .pill-db {
+      border-color: hsl(var(--tone-db));
+      color: hsl(var(--tone-db));
+      background-color: hsl(var(--card));
+    }
+
+    .pill-ev {
+      border-color: hsl(var(--tone-ev));
+      color: hsl(var(--tone-ev));
+      background-color: hsl(var(--card));
+    }
+
+    .pill-warn {
+      border-color: hsl(var(--destructive));
+      color: hsl(var(--destructive));
+      background-color: hsl(var(--card));
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .kpi-card {
+      background-color: hsl(var(--background));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: hsl(var(--muted-foreground));
+      font-size: 0.76rem;
+    }
+
+    .kpi-value {
+      font-size: 1.08rem;
+      color: hsl(var(--foreground));
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-note {
+      font-size: 0.74rem;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .section-card {
+      width: 100%;
+      background-color: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-margin-top: 76px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid hsl(var(--border));
+      padding-bottom: 10px;
+    }
+
+    .section-h2 {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.12rem;
+      color: hsl(var(--foreground));
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .scenario-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+
+    .scenario-btn:hover {
+      background-color: hsl(var(--accent));
+    }
+
+    .scenario-btn.active {
+      background-color: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--background));
+      color: hsl(var(--foreground));
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+
+    .ctrl-btn:hover {
+      background-color: hsl(var(--accent));
+    }
+
+    .ctrl-btn.active {
+      border-color: hsl(var(--primary));
+      color: hsl(var(--primary));
+      background-color: hsl(var(--card));
+    }
+
+    .hop-counter {
+      font-size: 0.8rem;
+      color: hsl(var(--muted-foreground));
+      padding: 4px 10px;
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) - 2px);
+      background-color: hsl(var(--secondary));
+    }
+
+    .diagram-frame {
+      width: 100%;
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      background-color: hsl(var(--background));
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .diagram-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1460 / 460;
+    }
+
+    .edge-line {
+      fill: none;
+      stroke: hsl(var(--border));
+      stroke-width: 2;
+      transition: opacity 0.2s ease;
+    }
+
+    .edge-line.is-active {
+      stroke-width: 3;
+      stroke-dasharray: 8 6;
+      animation: edgeDash 1s linear infinite;
+    }
+
+    .edge-line.tone-ocpi.is-active { stroke: hsl(var(--tone-ocpi)); }
+    .edge-line.tone-ocpp.is-active { stroke: hsl(var(--tone-ocpp)); }
+    .edge-line.tone-sse.is-active { stroke: hsl(var(--tone-sse)); }
+    .edge-line.tone-db.is-active { stroke: hsl(var(--tone-db)); }
+    .edge-line.tone-ev.is-active { stroke: hsl(var(--tone-ev)); }
+    .edge-line.tone-internal.is-active { stroke: hsl(var(--primary)); }
+
+    @keyframes edgeDash {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .edge-pill-rect {
+      fill: hsl(var(--card));
+      stroke: hsl(var(--border));
+      stroke-width: 1.2;
+    }
+
+    .edge-pill-rect.is-active.tone-ocpi { stroke: hsl(var(--tone-ocpi)); stroke-width: 1.8; }
+    .edge-pill-rect.is-active.tone-ocpp { stroke: hsl(var(--tone-ocpp)); stroke-width: 1.8; }
+    .edge-pill-rect.is-active.tone-sse { stroke: hsl(var(--tone-sse)); stroke-width: 1.8; }
+    .edge-pill-rect.is-active.tone-db { stroke: hsl(var(--tone-db)); stroke-width: 1.8; }
+    .edge-pill-rect.is-active.tone-ev { stroke: hsl(var(--tone-ev)); stroke-width: 1.8; }
+    .edge-pill-rect.is-active.tone-internal { stroke: hsl(var(--primary)); stroke-width: 1.8; }
+
+    .edge-pill-text {
+      fill: hsl(var(--muted-foreground));
+      font-size: 11px;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .edge-pill-text.is-active {
+      fill: hsl(var(--foreground));
+    }
+
+    .node-box {
+      fill: hsl(var(--card));
+      stroke: hsl(var(--border));
+      stroke-width: 1.5;
+    }
+
+    .node-group.is-source .node-box {
+      stroke: hsl(var(--primary));
+      stroke-width: 2;
+    }
+
+    .node-group.is-target .node-box {
+      stroke: hsl(var(--tone-sse));
+      stroke-width: 2;
+    }
+
+    .node-icon-stroke {
+      fill: none;
+      stroke: hsl(var(--primary));
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .node-title {
+      fill: hsl(var(--foreground));
+      font-size: 12px;
+      text-anchor: middle;
+    }
+
+    .node-sub {
+      fill: hsl(var(--muted-foreground));
+      font-size: 10px;
+      text-anchor: middle;
+    }
+
+    .node-badge-rect {
+      fill: hsl(var(--secondary));
+      stroke: hsl(var(--border));
+      stroke-width: 1;
+    }
+
+    .node-badge-rect.tone-ocpi { stroke: hsl(var(--tone-ocpi)); }
+    .node-badge-rect.tone-ocpp { stroke: hsl(var(--tone-ocpp)); }
+    .node-badge-rect.tone-sse { stroke: hsl(var(--tone-sse)); }
+    .node-badge-rect.tone-db { stroke: hsl(var(--tone-db)); }
+    .node-badge-rect.tone-ev { stroke: hsl(var(--tone-ev)); }
+    .node-badge-rect.tone-warn { stroke: hsl(var(--destructive)); }
+
+    .node-badge-text {
+      fill: hsl(var(--foreground));
+      font-size: 9.5px;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .packet-group {
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .packet-group.is-visible {
+      opacity: 1;
+    }
+
+    .packet-dot {
+      fill: hsl(var(--primary));
+      stroke: hsl(var(--card));
+      stroke-width: 2;
+    }
+
+    .packet-dot.tone-ocpi { fill: hsl(var(--tone-ocpi)); }
+    .packet-dot.tone-ocpp { fill: hsl(var(--tone-ocpp)); }
+    .packet-dot.tone-sse { fill: hsl(var(--tone-sse)); }
+    .packet-dot.tone-db { fill: hsl(var(--tone-db)); }
+    .packet-dot.tone-ev { fill: hsl(var(--tone-ev)); }
+    .packet-dot.tone-warn { fill: hsl(var(--destructive)); }
+
+    .packet-pill-rect {
+      fill: hsl(var(--card));
+      stroke: hsl(var(--primary));
+      stroke-width: 1.5;
+    }
+
+    .packet-pill-rect.tone-ocpi { stroke: hsl(var(--tone-ocpi)); }
+    .packet-pill-rect.tone-ocpp { stroke: hsl(var(--tone-ocpp)); }
+    .packet-pill-rect.tone-sse { stroke: hsl(var(--tone-sse)); }
+    .packet-pill-rect.tone-db { stroke: hsl(var(--tone-db)); }
+    .packet-pill-rect.tone-ev { stroke: hsl(var(--tone-ev)); }
+    .packet-pill-rect.tone-warn { stroke: hsl(var(--destructive)); }
+
+    .packet-pill-text {
+      fill: hsl(var(--foreground));
+      font-size: 10.5px;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .hop-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 2px 8px 2px;
+      width: 100%;
+    }
+
+    .hop-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--background));
+      color: hsl(var(--muted-foreground));
+      font-size: 0.72rem;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+      flex: 0 0 auto;
+    }
+
+    .hop-chip:hover {
+      background-color: hsl(var(--accent));
+      color: hsl(var(--foreground));
+    }
+
+    .hop-chip.active {
+      border-color: hsl(var(--primary));
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+    }
+
+    .step-card {
+      width: 100%;
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      background-color: hsl(var(--secondary));
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 0.98rem;
+      color: hsl(var(--foreground));
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: hsl(var(--foreground));
+    }
+
+    .step-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .info-card {
+      background-color: hsl(var(--background));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: hsl(var(--foreground));
+      font-size: 0.94rem;
+      margin: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: hsl(var(--foreground));
+    }
+
+    .chain-line {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid hsl(var(--border));
+      background-color: hsl(var(--secondary));
+      font-size: 0.78rem;
+      color: hsl(var(--foreground));
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      background-color: hsl(var(--background));
+    }
+
+    th,
+    td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid hsl(var(--border));
+      vertical-align: top;
+    }
+
+    th {
+      background-color: hsl(var(--secondary));
+      color: hsl(var(--secondary-foreground));
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .module-card {
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      background-color: hsl(var(--background));
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .gap-box {
+      border: 1px solid hsl(var(--destructive));
+      border-radius: var(--radius);
+      background-color: hsl(var(--background));
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .gap-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: hsl(var(--destructive));
+      font-size: 0.92rem;
+      margin: 0;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid hsl(var(--input));
+      border-radius: calc(var(--radius) - 2px);
+      background-color: hsl(var(--background));
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .search-input {
+      border: none;
+      outline: none;
+      background-color: transparent;
+      color: hsl(var(--foreground));
+      font-size: 0.88rem;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .glossary-item {
+      border: 1px solid hsl(var(--border));
+      border-radius: calc(var(--radius) - 2px);
+      background-color: hsl(var(--background));
+      padding: 9px 12px;
+      display: flex;
+      gap: 8px;
+      font-size: 0.82rem;
+      align-items: baseline;
+    }
+
+    .glossary-item.hidden {
+      display: none;
+    }
+
+    .glossary-term {
+      color: hsl(var(--primary));
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .footer {
+      width: 96%;
+      margin: 0 auto;
+      padding: 14px 0 28px 0;
+      border-top: 1px solid hsl(var(--border));
+      color: hsl(var(--muted-foreground));
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid,
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .grid-3,
+      .module-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid-2,
+      .grid-3,
+      .module-grid,
+      .glossary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-bar {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 4px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid,
+      .grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .page-shell,
+      .header-inner,
+      .footer {
+        width: 94%;
+      }
+
+      .section-card,
+      .intro-strip {
+        padding: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .edge-line.is-active {
+        animation: none;
+        stroke-dasharray: none;
+      }
+
+      .nav-link,
+      .edge-line,
+      .packet-group {
+        transition: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark-wrap" aria-hidden="true">
+          <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </span>
+        </span>
+        <div>
+          <p class="brand-title">WBSEDCL CSMS_LAB Architecture</p>
+          <p class="brand-sub">Multi-tenant Charging Station Management System (CSMS) · OCPP 1.6 / 2.0.1 / 2.1 &amp; OCPI 2.2.1</p>
+        </div>
+      </div>
+
+      <nav class="nav-bar" aria-label="Section navigation">
+        <a class="nav-link" href="#diagram">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></span>
+          Flow Diagram
+        </a>
+        <a class="nav-link" href="#notes">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          Notes
+        </a>
+        <a class="nav-link" href="#layers">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          How It Works
+        </a>
+        <a class="nav-link" href="#ocpp">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+          OCPP
+        </a>
+        <a class="nav-link" href="#ocpi">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+          OCPI
+        </a>
+        <a class="nav-link" href="#billing">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+          Billing
+        </a>
+        <a class="nav-link" href="#glossary">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          Glossary
+        </a>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle light and dark theme">
+          <span id="themeIcon" class="ico-slot ico-sm">
+            <svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro-strip">
+      <div class="intro-top">
+        <div>
+          <h1 class="page-h1">How CSMS_LAB Connects Cars, Chargers, Partners &amp; Operators</h1>
+          <p class="intro-desc">
+            A factual walkthrough of this Electric Vehicle (EV) Charging Station Management System (CSMS). It connects Electric Vehicle Supply Equipment (EVSE) chargers via Open Charge Point Protocol (OCPP), exposes roaming endpoints via Open Charge Point Interface (OCPI), updates operators via Server-Sent Events (SSE), and stores records in Structured Query Language (SQL) using SQLite with Write-Ahead Logging (WAL).
+          </p>
+        </div>
+        <div class="tag-row">
+          <span class="pill pill-primary mono">OCPP 2.1 / 2.0.1 / 1.6</span>
+          <span class="pill pill-ocpi mono">OCPI 2.2.1 (Partial)</span>
+          <span class="pill pill-sse mono">REST + SSE</span>
+          <span class="pill pill-db mono">SQLite + WAL</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Backend Server Port</span>
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span>
+          </div>
+          <div class="kpi-value mono">Port 8080</div>
+          <div class="kpi-note">Express Hypertext Transfer Protocol (HTTP), WebSocket (WS), OCPI &amp; Swagger Application Programming Interface (API) docs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Management Panel Port</span>
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+          </div>
+          <div class="kpi-value mono">Port 5173</div>
+          <div class="kpi-note">React User Interface (UI) with 5 pages and live SSE updates</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Database Engine</span>
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+          </div>
+          <div class="kpi-value mono">8 SQL Tables</div>
+          <div class="kpi-note">Single SQLite file in WAL mode; no external message broker</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>Key Metric &amp; Currency</span>
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          </div>
+          <div class="kpi-value mono">INR · 18% GST</div>
+          <div class="kpi-note">Indian Rupee (INR), Goods and Services Tax (GST) in Indian Standard Time (IST)</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="diagram" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.5 8.5l7 7"/></svg></span>
+            Interactive 8-Node End-to-End Flow Diagram
+          </h2>
+          <p class="section-sub">Every hop moves strictly between directly connected adjacent components. No step skips the OCPP Gateway or CSMS Backend.</p>
+        </div>
+        <div class="tag-row">
+          <span class="pill pill-ocpi">eMSP = eMobility Service Provider</span>
+          <span class="pill pill-primary">CPO = Charge Point Operator</span>
+        </div>
+      </div>
+
+      <div id="scenarioBar" class="scenario-bar" role="tablist" aria-label="Flow scenarios">
+        <button class="scenario-btn active" type="button" data-scenario="appToCar">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+          Full App-to-Car Flow
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="boot">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span>
+          Charger Boot &amp; Connect
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="localRfid">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/></svg></span>
+          Plug In &amp; Tap Card (Local)
+        </button>
+        <button class="scenario-btn" type="button" data-scenario="panelControl">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+          Operator Panel Control
+        </button>
+      </div>
+
+      <div class="controls-row">
+        <div class="btn-group">
+          <button id="playPauseBtn" class="ctrl-btn" type="button">
+            <span id="playPauseIcon" class="ico-slot ico-sm"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></span>
+            <span id="playPauseLabel">Pause</span>
+          </button>
+          <button id="prevBtn" class="ctrl-btn" type="button">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span>
+            Previous
+          </button>
+          <button id="nextBtn" class="ctrl-btn" type="button">
+            Next
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </button>
+          <button id="replayBtn" class="ctrl-btn" type="button">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+            Replay
+          </button>
+        </div>
+
+        <div class="btn-group">
+          <span class="kpi-note">Speed</span>
+          <button class="ctrl-btn speed-btn" type="button" data-speed="0.7">0.7x</button>
+          <button class="ctrl-btn speed-btn active" type="button" data-speed="1">1x</button>
+          <button class="ctrl-btn speed-btn" type="button" data-speed="1.5">1.5x</button>
+          <span id="hopCounter" class="hop-counter mono">Hop 1 / 1</span>
+        </div>
+      </div>
+
+      <div class="diagram-frame">
+        <svg id="flowSvg" class="diagram-svg" viewBox="0 0 1460 460" role="img" aria-label="8-node CSMS architecture flow diagram">
+          <g id="edges">
+            <path id="edge-app-ocpi" class="edge-line tone-ocpi" d="M 160 142 L 290 142" />
+            <path id="edge-ocpi-csms" class="edge-line tone-ocpi" d="M 420 142 L 550 142" />
+            <path id="edge-csms-gateway" class="edge-line tone-internal" d="M 690 142 L 820 142" />
+            <path id="edge-gateway-charger" class="edge-line tone-ocpp" d="M 950 142 L 1080 142" />
+            <path id="edge-charger-ev" class="edge-line tone-ev" d="M 1210 142 L 1340 142" />
+            <path id="edge-csms-panel" class="edge-line tone-sse" d="M 590 200 L 590 258 L 425 258 L 425 315" />
+            <path id="edge-csms-db" class="edge-line tone-db" d="M 650 200 L 650 258 L 815 258 L 815 315" />
+          </g>
+
+          <g id="nodes">
+            <g id="node-app" class="node-group">
+              <rect class="node-box" x="30" y="85" width="130" height="115" rx="8" />
+              <g transform="translate(83,96)">
+                <rect class="node-icon-stroke" x="5" y="2" width="14" height="20" rx="2" />
+                <line class="node-icon-stroke" x1="12" y1="18" x2="12.01" y2="18" />
+              </g>
+              <text class="node-title" x="95" y="138">eMSP Mobile App</text>
+              <text class="node-sub" x="95" y="154">Driver Phone</text>
+              <rect id="badge-rect-app" class="node-badge-rect" x="45" y="168" width="100" height="22" rx="4" />
+              <text id="badge-text-app" class="node-badge-text mono" x="95" y="179">Idle</text>
+            </g>
+
+            <g id="node-ocpi" class="node-group">
+              <rect class="node-box" x="290" y="85" width="130" height="115" rx="8" />
+              <g transform="translate(343,96)">
+                <circle class="node-icon-stroke" cx="12" cy="12" r="9" />
+                <line class="node-icon-stroke" x1="3" y1="12" x2="21" y2="12" />
+                <path class="node-icon-stroke" d="M12 3a14 14 0 0 1 3.5 9A14 14 0 0 1 12 21A14 14 0 0 1 8.5 12A14 14 0 0 1 12 3z" />
+              </g>
+              <text class="node-title" x="355" y="138">OCPI Partner</text>
+              <text class="node-sub" x="355" y="154">eMSP Server</text>
+              <rect id="badge-rect-ocpi" class="node-badge-rect" x="305" y="168" width="100" height="22" rx="4" />
+              <text id="badge-text-ocpi" class="node-badge-text mono" x="355" y="179">Ready</text>
+            </g>
+
+            <g id="node-csms" class="node-group">
+              <rect class="node-box" x="550" y="85" width="140" height="115" rx="8" />
+              <g transform="translate(608,96)">
+                <rect class="node-icon-stroke" x="4" y="4" width="16" height="16" rx="2" />
+                <rect class="node-icon-stroke" x="9" y="9" width="6" height="6" />
+                <line class="node-icon-stroke" x1="9" y1="1" x2="9" y2="4" />
+                <line class="node-icon-stroke" x1="15" y1="1" x2="15" y2="4" />
+                <line class="node-icon-stroke" x1="9" y1="20" x2="9" y2="23" />
+                <line class="node-icon-stroke" x1="15" y1="20" x2="15" y2="23" />
+              </g>
+              <text class="node-title" x="620" y="138">CSMS Backend</text>
+              <text class="node-sub" x="620" y="154">OCPI + Billing :8080</text>
+              <rect id="badge-rect-csms" class="node-badge-rect" x="566" y="168" width="108" height="22" rx="4" />
+              <text id="badge-text-csms" class="node-badge-text mono" x="620" y="179">Listening</text>
+            </g>
+
+            <g id="node-gateway" class="node-group">
+              <rect class="node-box" x="820" y="85" width="130" height="115" rx="8" />
+              <g transform="translate(873,96)">
+                <path class="node-icon-stroke" d="M12 22v-5" />
+                <path class="node-icon-stroke" d="M9 8V3" />
+                <path class="node-icon-stroke" d="M15 8V3" />
+                <path class="node-icon-stroke" d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z" />
+              </g>
+              <text class="node-title" x="885" y="138">OCPP Gateway</text>
+              <text class="node-sub" x="885" y="154">WebSocket /ocpp/*</text>
+              <rect id="badge-rect-gateway" class="node-badge-rect" x="835" y="168" width="100" height="22" rx="4" />
+              <text id="badge-text-gateway" class="node-badge-text mono" x="885" y="179">Open</text>
+            </g>
+
+            <g id="node-charger" class="node-group">
+              <rect class="node-box" x="1080" y="85" width="130" height="115" rx="8" />
+              <g transform="translate(1133,96)">
+                <rect class="node-icon-stroke" x="5" y="3" width="10" height="18" rx="1" />
+                <line class="node-icon-stroke" x1="3" y1="21" x2="17" y2="21" />
+                <path class="node-icon-stroke" d="M15 9h3a2 2 0 0 1 2 2v5a1 1 0 0 1-2 0v-3" />
+                <rect class="node-icon-stroke" x="8" y="6" width="4" height="4" />
+              </g>
+              <text class="node-title" x="1145" y="138">EVSE / Charger</text>
+              <text class="node-sub" x="1145" y="154">Charge Point</text>
+              <rect id="badge-rect-charger" class="node-badge-rect" x="1095" y="168" width="100" height="22" rx="4" />
+              <text id="badge-text-charger" class="node-badge-text mono" x="1145" y="179">Available</text>
+            </g>
+
+            <g id="node-ev" class="node-group">
+              <rect class="node-box" x="1340" y="85" width="95" height="115" rx="8" />
+              <g transform="translate(1375.5,96)">
+                <path class="node-icon-stroke" d="M5 17H3v-5l2-5h14l2 5v5h-2" />
+                <circle class="node-icon-stroke" cx="7.5" cy="17" r="2" />
+                <circle class="node-icon-stroke" cx="16.5" cy="17" r="2" />
+                <line class="node-icon-stroke" x1="9.5" y1="17" x2="14.5" y2="17" />
+              </g>
+              <text class="node-title" x="1387.5" y="138">EV / Car</text>
+              <text class="node-sub" x="1387.5" y="154">Battery</text>
+              <rect id="badge-rect-ev" class="node-badge-rect" x="1348" y="168" width="79" height="22" rx="4" />
+              <text id="badge-text-ev" class="node-badge-text mono" x="1387.5" y="179">Parked</text>
+            </g>
+
+            <g id="node-panel" class="node-group">
+              <rect class="node-box" x="330" y="315" width="190" height="105" rx="8" />
+              <g transform="translate(413,325)">
+                <rect class="node-icon-stroke" x="2" y="3" width="20" height="13" rx="2" />
+                <line class="node-icon-stroke" x1="8" y1="20" x2="16" y2="20" />
+                <line class="node-icon-stroke" x1="12" y1="16" x2="12" y2="20" />
+              </g>
+              <text class="node-title" x="425" y="366">Management Panel</text>
+              <text class="node-sub" x="425" y="381">React UI + Live SSE :5173</text>
+              <rect id="badge-rect-panel" class="node-badge-rect" x="360" y="391" width="130" height="21" rx="4" />
+              <text id="badge-text-panel" class="node-badge-text mono" x="425" y="401.5">Connected</text>
+            </g>
+
+            <g id="node-db" class="node-group">
+              <rect class="node-box" x="720" y="315" width="190" height="105" rx="8" />
+              <g transform="translate(803,325)">
+                <ellipse class="node-icon-stroke" cx="12" cy="5" rx="8" ry="3" />
+                <path class="node-icon-stroke" d="M20 12c0 1.66-3.58 3-8 3s-8-1.34-8-3" />
+                <path class="node-icon-stroke" d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+              </g>
+              <text class="node-title" x="815" y="366">Database</text>
+              <text class="node-sub" x="815" y="381">SQLite (WAL) · 8 Tables</text>
+              <rect id="badge-rect-db" class="node-badge-rect" x="750" y="391" width="130" height="21" rx="4" />
+              <text id="badge-text-db" class="node-badge-text mono" x="815" y="401.5">WAL Sync</text>
+            </g>
+          </g>
+
+          <g id="edge-labels">
+            <g id="label-app-ocpi">
+              <rect id="pill-rect-app-ocpi" class="edge-pill-rect" x="187" y="106" width="76" height="22" rx="11" />
+              <text id="pill-text-app-ocpi" class="edge-pill-text mono" x="225" y="117">App API</text>
+            </g>
+            <g id="label-ocpi-csms">
+              <rect id="pill-rect-ocpi-csms" class="edge-pill-rect" x="441" y="106" width="88" height="22" rx="11" />
+              <text id="pill-text-ocpi-csms" class="edge-pill-text mono" x="485" y="117">OCPI 2.2.1</text>
+            </g>
+            <g id="label-csms-gateway">
+              <rect id="pill-rect-csms-gateway" class="edge-pill-rect" x="717" y="106" width="76" height="22" rx="11" />
+              <text id="pill-text-csms-gateway" class="edge-pill-text mono" x="755" y="117">Internal</text>
+            </g>
+            <g id="label-gateway-charger">
+              <rect id="pill-rect-gateway-charger" class="edge-pill-rect" x="971" y="106" width="88" height="22" rx="11" />
+              <text id="pill-text-gateway-charger" class="edge-pill-text mono" x="1015" y="117">OCPP (WS)</text>
+            </g>
+            <g id="label-charger-ev">
+              <rect id="pill-rect-charger-ev" class="edge-pill-rect" x="1235" y="106" width="80" height="22" rx="11" />
+              <text id="pill-text-charger-ev" class="edge-pill-text mono" x="1275" y="117">EV Cable</text>
+            </g>
+            <g id="label-csms-panel">
+              <rect id="pill-rect-csms-panel" class="edge-pill-rect" x="458" y="232" width="96" height="22" rx="11" />
+              <text id="pill-text-csms-panel" class="edge-pill-text mono" x="506" y="243">REST + SSE</text>
+            </g>
+            <g id="label-csms-db">
+              <rect id="pill-rect-csms-db" class="edge-pill-rect" x="688" y="232" width="92" height="22" rx="11" />
+              <text id="pill-text-csms-db" class="edge-pill-text mono" x="734" y="243">SQL (WAL)</text>
+            </g>
+          </g>
+
+          <g id="packet-layer">
+            <g id="packetGroup" class="packet-group">
+              <circle id="packetDot" class="packet-dot" cx="0" cy="0" r="6" />
+              <rect id="packetPillRect" class="packet-pill-rect" x="0" y="12" width="120" height="22" rx="11" />
+              <text id="packetPillText" class="packet-pill-text mono" x="60" y="23"></text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div id="hopStrip" class="hop-strip" aria-label="Scenario hop timeline"></div>
+
+      <div class="step-card" aria-live="polite">
+        <div class="step-top">
+          <h3 id="stepTitle" class="step-title">Loading flow step…</h3>
+          <span id="stepKeyword" class="pill pill-primary mono">OCPI</span>
+        </div>
+        <p id="stepDesc" class="step-desc"></p>
+        <div class="step-meta">
+          <span id="stepFrom" class="pill mono">From: —</span>
+          <span class="ico-slot ico-sm" aria-hidden="true"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+          <span id="stepTo" class="pill mono">To: —</span>
+          <span id="stepChannel" class="pill pill-sse mono">Channel: —</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            Project Notes: Connection Chain &amp; Protocols Used
+          </h2>
+          <p class="section-sub">How messages travel from the physical charger to the driver app, and which protocol version applies at each boundary.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg></span>
+            5-Line Connection Chain
+          </h3>
+          <p class="chain-line mono">Charger → CSMS → Database → Management Panel ↔ OCPI Partner ↔ Driver App</p>
+          <ul class="clean-list">
+            <li>Each physical charger connects over WebSocket to the OCPP Gateway inside port 8080.</li>
+            <li>The CSMS Backend processes OCPP messages, calculates billing, and writes to SQLite.</li>
+            <li>The Management Panel reads Representational State Transfer (REST) endpoints and receives live SSE updates.</li>
+            <li>An external eMSP partner calls OCPI 2.2.1 routes on the CSMS Backend to inspect locations, tariffs, sessions, and Charge Detail Records (CDRs).</li>
+            <li>The driver phone communicates only with the eMSP partner server, never directly with the charger.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+            OCPP Direction Rule in This Repo
+          </h3>
+          <ul class="clean-list">
+            <li>Negotiation priority on WebSocket connect: <span class="mono">ocpp2.1</span>, then <span class="mono">ocpp2.0.1</span>, then <span class="mono">ocpp1.6</span>.</li>
+            <li>Remote start commands (<span class="mono">RemoteStartTransaction</span> in 1.6 and <span class="mono">RequestStartTransaction</span> in 2.0.1 / 2.1) always travel <strong>CSMS → Charger</strong>.</li>
+            <li>Remote stop commands (<span class="mono">RemoteStopTransaction</span> and <span class="mono">RequestStopTransaction</span>) always travel <strong>CSMS → Charger</strong>.</li>
+            <li>Session creation messages (<span class="mono">StartTransaction</span> in 1.6 and <span class="mono">TransactionEvent</span> with type Started in 2.0.1 / 2.1) always travel <strong>Charger → CSMS</strong>.</li>
+            <li>The <span class="mono">ACTIVE</span> database row is created only when the charger sends that started message, not when the remote command is dispatched.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            OCPI 2.2.1 Status in This Repo
+          </h3>
+          <ul class="clean-list">
+            <li><strong>SENDER modules (read endpoints):</strong> <span class="mono">locations</span>, <span class="mono">tariffs</span>, <span class="mono">sessions</span>, and <span class="mono">cdrs</span>.</li>
+            <li><strong>RECEIVER modules (write/command endpoints):</strong> <span class="mono">tokens</span> and <span class="mono">commands</span> (<span class="mono">START_SESSION</span> and <span class="mono">STOP_SESSION</span>).</li>
+            <li>Not yet built: <span class="mono">credentials</span> handshake module and <span class="mono">Authorization: Token</span> middleware.</li>
+            <li>Not yet built: async HTTP callback to the partner's <span class="mono">response_url</span> after dispatching commands.</li>
+            <li>Not yet built: outbound webhook pushes when sessions, locations, or CDRs change.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="layers" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+            How the Project Works
+          </h2>
+          <p class="section-sub">Three runtime components with exact ports and responsibilities found in the repository.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+            Frontend Panel · Port 5173
+          </h3>
+          <ul class="clean-list">
+            <li>Built with React, Vite, and Tailwind design tokens.</li>
+            <li>5 pages: Overview, Stations, Charging Sessions, Tariffs &amp; Users, and OCPP Inspector.</li>
+            <li>Includes a printable GST invoice modal for completed sessions.</li>
+            <li>Light and dark themes stored in browser local storage.</li>
+            <li>Subscribes to live SSE events so statuses and costs refresh automatically.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span>
+            Backend Hub · Port 8080
+          </h3>
+          <ul class="clean-list">
+            <li>Express HTTP server sharing port 8080 with the OCPP WebSocket server.</li>
+            <li>Routes REST APIs under <span class="mono">/api/*</span>, OCPI under <span class="mono">/ocpi/*</span>, and interactive API docs under <span class="mono">/api-docs</span>.</li>
+            <li>OCPP Gateway accepts chargers at <span class="mono">/ocpp/:chargePointId</span> and sends periodic ping checks.</li>
+            <li>Uses an in-process event bus (no Redis or external message queue) to fan out 6 SSE event names.</li>
+            <li>Runs billing and invoice generation inside synchronous SQLite transactions.</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+            Database · SQLite (WAL)
+          </h3>
+          <ul class="clean-list">
+            <li>Embedded SQLite database opened with Write-Ahead Logging (WAL) for concurrent reads during writes.</li>
+            <li>No Object-Relational Mapping (ORM) library; queries run directly through SQL repositories.</li>
+            <li>8 tables: <span class="mono">cpo_tenants</span>, <span class="mono">stations</span>, <span class="mono">tariffs</span>, <span class="mono">chargers</span>, <span class="mono">connectors</span>, <span class="mono">ev_users</span>, <span class="mono">charging_sessions</span>, and <span class="mono">ocpp_logs</span>.</li>
+            <li>Supports multi-tenant CPO isolation via <span class="mono">cpo_id</span> foreign keys.</li>
+            <li>Note: WebSocket Secure (WSS) and Hypertext Transfer Protocol Secure (HTTPS) require a reverse proxy in production.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="ocpp" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>
+            OCPP Versions at a Glance
+          </h2>
+          <p class="section-sub">All three WebSocket JavaScript Object Notation (JSON) adapters share one gateway and normalize into the same database tables.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocol Subprotocol</th>
+              <th>Negotiation Priority</th>
+              <th>Session Start / Update / Stop</th>
+              <th>Remote Start / Stop (CSMS → Charger)</th>
+              <th>Live Cost &amp; Key Inbound Messages</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">ocpp2.1</td>
+              <td>1st (highest)</td>
+              <td><span class="mono">TransactionEvent</span> (Started, Updated, Ended)</td>
+              <td><span class="mono">RequestStartTransaction</span> / <span class="mono">RequestStopTransaction</span></td>
+              <td>Extends 2.0.1 with <span class="mono">CostUpdated</span> support and tariff push endpoint (<span class="mono">push-21</span>).</td>
+            </tr>
+            <tr>
+              <td class="mono">ocpp2.0.1</td>
+              <td>2nd</td>
+              <td><span class="mono">TransactionEvent</span> (Started, Updated, Ended)</td>
+              <td><span class="mono">RequestStartTransaction</span> / <span class="mono">RequestStopTransaction</span></td>
+              <td><span class="mono">BootNotification</span>, <span class="mono">Heartbeat</span>, <span class="mono">StatusNotification</span>, <span class="mono">Authorize</span>, <span class="mono">MeterValues</span>, <span class="mono">NotifyReport</span>, <span class="mono">NotifyEvent</span>, <span class="mono">CostUpdated</span>.</td>
+            </tr>
+            <tr>
+              <td class="mono">ocpp1.6</td>
+              <td>3rd (fallback)</td>
+              <td><span class="mono">StartTransaction</span>, <span class="mono">MeterValues</span>, <span class="mono">StopTransaction</span></td>
+              <td><span class="mono">RemoteStartTransaction</span> / <span class="mono">RemoteStopTransaction</span></td>
+              <td><span class="mono">BootNotification</span>, <span class="mono">Heartbeat</span>, <span class="mono">StatusNotification</span>, <span class="mono">Authorize</span>, <span class="mono">DataTransfer</span>. No native <span class="mono">CostUpdated</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ocpi" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            OCPI 2.2.1 Modules &amp; Current Gaps
+          </h2>
+          <p class="section-sub">What is implemented right now under <span class="mono">/ocpi/*</span>, and what is still missing before full production roaming.</p>
+        </div>
+      </div>
+
+      <div class="module-grid">
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">Discovery</span>
+            <span class="pill pill-primary mono">IMPLEMENTED</span>
+          </div>
+          <span class="kpi-note">Lists version <span class="mono">2.2.1</span> and returns all 6 module URLs with roles.</span>
+        </div>
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">locations</span>
+            <span class="pill pill-ocpi mono">SENDER</span>
+          </div>
+          <span class="kpi-note">Read-only list and single lookup for stations, EVSEs, and connectors.</span>
+        </div>
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">tariffs</span>
+            <span class="pill pill-ocpi mono">SENDER</span>
+          </div>
+          <span class="kpi-note">Exposes pricing rules and Time-of-Day (ToD) rates in OCPI format.</span>
+        </div>
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">sessions</span>
+            <span class="pill pill-ocpi mono">SENDER</span>
+          </div>
+          <span class="kpi-note">Returns active and past charging sessions for partner polling.</span>
+        </div>
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">cdrs</span>
+            <span class="pill pill-ocpi mono">SENDER</span>
+          </div>
+          <span class="kpi-note">Exposes finalized Charge Detail Records (CDRs) with energy and tax totals.</span>
+        </div>
+        <div class="module-card">
+          <div class="step-top">
+            <span class="mono">tokens &amp; commands</span>
+            <span class="pill pill-sse mono">RECEIVER</span>
+          </div>
+          <span class="kpi-note">Supports token create/authorize (<span class="mono">ALLOWED</span>) plus <span class="mono">START_SESSION</span> and <span class="mono">STOP_SESSION</span> dispatch to OCPP.</span>
+        </div>
+      </div>
+
+      <div class="gap-box">
+        <h3 class="gap-title">
+          <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          Honest Implementation Gaps (Not Built Yet)
+        </h3>
+        <ul class="clean-list">
+          <li><strong>No <span class="mono">credentials</span> module:</strong> Partner token exchange handshake is not implemented.</li>
+          <li><strong>No auth middleware:</strong> OCPI routes do not currently validate <span class="mono">Authorization: Token</span> headers; Management Panel routes have no login or role-based access control.</li>
+          <li><strong>No async command callbacks:</strong> <span class="mono">START_SESSION</span> and <span class="mono">STOP_SESSION</span> accept <span class="mono">response_url</span> but do not post a follow-up result to the partner server.</li>
+          <li><strong>No outbound pushes:</strong> Partners must poll <span class="mono">GET</span> endpoints; automatic push updates for locations, tariffs, sessions, and CDRs are not built.</li>
+          <li><strong>No optional command actions:</strong> Reserve, unlock connector, and cancel reservation are not implemented.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="billing" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+            Simple Billing Summary
+          </h2>
+          <p class="section-sub">How <span class="mono">billingService.ts</span> computes live energy cost, tax, wallet balance, and GST invoices.</p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+            ToD Rates (IST)
+          </h3>
+          <p class="kpi-note">Checks the current hour in IST (<span class="mono">Asia/Kolkata</span>). Uses the peak rate per kilowatt-hour (kWh) during peak hours and the base rate outside peak hours.</p>
+        </div>
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+            Incremental Metering
+          </h3>
+          <p class="kpi-note">Each <span class="mono">MeterValues</span> or <span class="mono">TransactionEvent</span> update adds only the positive energy difference since the last reading, protecting against backward meter jumps.</p>
+        </div>
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>
+            GST Split (CGST + SGST)
+          </h3>
+          <p class="kpi-note">Applies the tariff GST percentage (default 18% in INR) and splits tax evenly into Central GST (CGST) and State GST (SGST) on each invoice.</p>
+        </div>
+        <div class="info-card">
+          <h3 class="card-title-row">
+            <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            Wallet &amp; Invoice
+          </h3>
+          <p class="kpi-note">At session stop, one atomic SQLite transaction marks the session <span class="mono">COMPLETED</span>, creates invoice number <span class="mono">INV-WB-YYYY-XXXX</span>, and deducts the driver wallet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="glossary" class="section-card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-h2">
+            <span class="ico-slot ico-md"><svg width="18" height="18" class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            Short Searchable Glossary
+          </h2>
+          <p class="section-sub">Plain-English definitions for every abbreviation used on this page.</p>
+        </div>
+      </div>
+
+      <label class="search-row" for="glossarySearch">
+        <span class="ico-slot ico-sm"><svg width="16" height="16" class="ico-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input id="glossarySearch" class="search-input" type="search" placeholder="Filter abbreviations (for example: OCPP, OCPI, WAL, GST, SoC)..." />
+      </label>
+
+      <div id="glossaryGrid" class="glossary-grid">
+        <div class="glossary-item" data-term="api application programming interface"><span class="glossary-term mono">API</span><span>Application Programming Interface — defined HTTP endpoints that software programs call to exchange data.</span></div>
+        <div class="glossary-item" data-term="cdr charge detail record"><span class="glossary-term mono">CDR</span><span>Charge Detail Record — final billing summary of a completed charging session in OCPI.</span></div>
+        <div class="glossary-item" data-term="cgst central goods and services tax"><span class="glossary-term mono">CGST</span><span>Central Goods and Services Tax — the central government half of GST in India.</span></div>
+        <div class="glossary-item" data-term="cpo charge point operator"><span class="glossary-term mono">CPO</span><span>Charge Point Operator — the company that owns, connects, and maintains charging stations.</span></div>
+        <div class="glossary-item" data-term="csms charging station management system"><span class="glossary-term mono">CSMS</span><span>Charging Station Management System — the central backend software managing chargers, sessions, and billing.</span></div>
+        <div class="glossary-item" data-term="db database"><span class="glossary-term mono">DB</span><span>Database — persistent structured storage holding tenants, stations, chargers, users, sessions, and logs.</span></div>
+        <div class="glossary-item" data-term="emsp emobility service provider"><span class="glossary-term mono">eMSP</span><span>eMobility Service Provider — the partner company providing driver mobile apps, accounts, and roaming access.</span></div>
+        <div class="glossary-item" data-term="ev electric vehicle"><span class="glossary-term mono">EV</span><span>Electric Vehicle — a battery-powered car that connects to a charger cable to receive electricity.</span></div>
+        <div class="glossary-item" data-term="evse electric vehicle supply equipment"><span class="glossary-term mono">EVSE</span><span>Electric Vehicle Supply Equipment — the physical charging hardware unit delivering power to one vehicle at a time.</span></div>
+        <div class="glossary-item" data-term="gst goods and services tax"><span class="glossary-term mono">GST</span><span>Goods and Services Tax — the indirect tax percentage added to charging session invoices in India.</span></div>
+        <div class="glossary-item" data-term="http https hypertext transfer protocol secure"><span class="glossary-term mono">HTTP / HTTPS</span><span>Hypertext Transfer Protocol (Secure) — request-response protocol used by REST APIs, OCPI, and web pages.</span></div>
+        <div class="glossary-item" data-term="inr indian rupee"><span class="glossary-term mono">INR</span><span>Indian Rupee — the currency used for all tariffs, wallet balances, and invoices in this repository.</span></div>
+        <div class="glossary-item" data-term="ist indian standard time"><span class="glossary-term mono">IST</span><span>Indian Standard Time — the Asia/Kolkata timezone used to decide peak versus off-peak tariff hours.</span></div>
+        <div class="glossary-item" data-term="json javascript object notation"><span class="glossary-term mono">JSON</span><span>JavaScript Object Notation — text data format carried inside OCPP, OCPI, REST, and SSE messages.</span></div>
+        <div class="glossary-item" data-term="kwh kilowatt hour"><span class="glossary-term mono">kWh</span><span>Kilowatt-hour — unit of total electrical energy delivered during a charging session.</span></div>
+        <div class="glossary-item" data-term="ocpi open charge point interface"><span class="glossary-term mono">OCPI</span><span>Open Charge Point Interface — HTTP roaming protocol connecting a CPO backend to an eMSP partner backend.</span></div>
+        <div class="glossary-item" data-term="ocpp open charge point protocol"><span class="glossary-term mono">OCPP</span><span>Open Charge Point Protocol — WebSocket protocol connecting physical chargers to the CSMS backend.</span></div>
+        <div class="glossary-item" data-term="orm object relational mapping"><span class="glossary-term mono">ORM</span><span>Object-Relational Mapping — database abstraction layer; this project does not use one and writes direct SQL.</span></div>
+        <div class="glossary-item" data-term="rest representational state transfer"><span class="glossary-term mono">REST</span><span>Representational State Transfer — URL-based HTTP API style used by the Management Panel and OCPI routes.</span></div>
+        <div class="glossary-item" data-term="rfid radio frequency identification"><span class="glossary-term mono">RFID</span><span>Radio-Frequency Identification — contactless card tapped at a charger to identify and authorize a driver.</span></div>
+        <div class="glossary-item" data-term="rtt round trip time"><span class="glossary-term mono">RTT</span><span>Round-Trip Time — elapsed time between sending a message and receiving its reply over the network.</span></div>
+        <div class="glossary-item" data-term="sgst state goods and services tax"><span class="glossary-term mono">SGST</span><span>State Goods and Services Tax — the state government half of GST in India.</span></div>
+        <div class="glossary-item" data-term="soc state of charge"><span class="glossary-term mono">SoC</span><span>State of Charge — current vehicle battery level shown as a percentage from 0 to 100.</span></div>
+        <div class="glossary-item" data-term="sql structured query language"><span class="glossary-term mono">SQL</span><span>Structured Query Language — language used to read and update the 8 SQLite tables.</span></div>
+        <div class="glossary-item" data-term="sse server sent events"><span class="glossary-term mono">SSE</span><span>Server-Sent Events — one-way HTTP stream pushing live updates from the backend to the Management Panel.</span></div>
+        <div class="glossary-item" data-term="tod time of day"><span class="glossary-term mono">ToD</span><span>Time-of-Day — pricing rule that switches between base rate and peak rate based on IST hour.</span></div>
+        <div class="glossary-item" data-term="ui user interface"><span class="glossary-term mono">UI</span><span>User Interface — the React browser screens used by operators on port 5173.</span></div>
+        <div class="glossary-item" data-term="wal write ahead logging"><span class="glossary-term mono">WAL</span><span>Write-Ahead Logging — SQLite journal mode allowing readers and a writer to operate concurrently.</span></div>
+        <div class="glossary-item" data-term="ws wss websocket secure"><span class="glossary-term mono">WS / WSS</span><span>WebSocket (Secure) — persistent two-way connection carrying OCPP messages between charger and gateway.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>CSMS_LAB Architecture Presentation · Grounded directly in the repository source files</span>
+    <span class="mono">Backend :8080 · Panel :5173 · SQLite WAL · OCPP 1.6 / 2.0.1 / 2.1 · OCPI 2.2.1</span>
+  </footer>
+
+  <script>
+    (function () {
+      const NODE_BADGE_DEFAULT = {
+        app: { text: 'Idle', tone: '' },
+        ocpi: { text: 'Ready', tone: 'tone-ocpi' },
+        csms: { text: 'Listening', tone: 'tone-ocpp' },
+        gateway: { text: 'Open', tone: 'tone-ocpp' },
+        charger: { text: 'Available', tone: 'tone-ev' },
+        ev: { text: 'Parked', tone: '' },
+        panel: { text: 'Connected', tone: 'tone-sse' },
+        db: { text: 'WAL Sync', tone: 'tone-db' }
+      };
+
+      const NODE_LABELS = {
+        app: 'eMSP App',
+        ocpi: 'OCPI Partner',
+        csms: 'CSMS Backend',
+        gateway: 'OCPP Gateway',
+        charger: 'EVSE / Charger',
+        ev: 'EV / Car',
+        panel: 'Management Panel',
+        db: 'Database'
+      };
+
+      const EDGE_PATHS = {
+        'app-ocpi': [{ x: 160, y: 142 }, { x: 290, y: 142 }],
+        'ocpi-csms': [{ x: 420, y: 142 }, { x: 550, y: 142 }],
+        'csms-gateway': [{ x: 690, y: 142 }, { x: 820, y: 142 }],
+        'gateway-charger': [{ x: 950, y: 142 }, { x: 1080, y: 142 }],
+        'charger-ev': [{ x: 1210, y: 142 }, { x: 1340, y: 142 }],
+        'csms-panel': [{ x: 590, y: 200 }, { x: 590, y: 258 }, { x: 425, y: 258 }, { x: 425, y: 315 }],
+        'csms-db': [{ x: 650, y: 200 }, { x: 650, y: 258 }, { x: 815, y: 258 }, { x: 815, y: 315 }]
+      };
+
+      function resolveEdge(from, to) {
+        const direct = from + '-' + to;
+        if (EDGE_PATHS[direct]) {
+          return { key: direct, pts: EDGE_PATHS[direct] };
+        }
+        const reverse = to + '-' + from;
+        if (EDGE_PATHS[reverse]) {
+          return { key: reverse, pts: EDGE_PATHS[reverse].slice().reverse() };
+        }
+        return null;
+      }
+
+      const SCENARIOS = {
+        appToCar: [
+          { from: 'app', to: 'ocpi', tone: 'ocpi', label: 'App · Start Tap', chip: 'Tap Start', title: 'Driver Taps Start Charging', keyword: 'START REQUEST', channel: 'App API', desc: 'The driver selects a charger connector in the eMSP mobile app and taps Start Charging.', badges: { app: { text: 'Requesting', tone: 'tone-ocpi' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · START_SESSION', chip: 'START_SESSION', title: 'Partner Sends OCPI Start Command', keyword: 'START_SESSION', channel: 'OCPI 2.2.1 HTTP POST', desc: 'The OCPI partner calls the CSMS backend command endpoint with location, connector, and driver token details.', badges: { ocpi: { text: 'Dispatching', tone: 'tone-ocpi' }, csms: { text: 'Validating', tone: 'tone-ocpi' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Verify Charger & Token', chip: 'DB Check', title: 'Backend Checks Charger & Driver', keyword: 'SQL SELECT', channel: 'SQLite WAL', desc: 'The CSMS checks the charger record, connector state, and driver wallet or block status in SQLite.', badges: { db: { text: 'Read OK', tone: 'tone-db' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Start Command', chip: 'Start Cmd', title: 'Backend Forwards Command to Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'The CSMS backend selects the correct protocol adapter for the connected charger and hands the command to the OCPP Gateway.', badges: { gateway: { text: 'Routing', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStartTransaction', chip: 'RemoteStart', title: 'Gateway Sends Remote Start to Charger', keyword: 'RemoteStartTransaction', channel: 'OCPP WebSocket', desc: 'The gateway sends RemoteStartTransaction (or RequestStartTransaction in 2.0.1 / 2.1) strictly from CSMS to Charger.', badges: { charger: { text: 'Preparing', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Charger Accepts Remote Command', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'The charger confirms that it received the command and is ready to lock the cable and begin.', badges: { charger: { text: 'Preparing', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Accepted', chip: 'Cmd Ack', title: 'Gateway Reports Acceptance', keyword: 'Accepted', channel: 'In-Process Call', desc: 'The gateway resolves the pending command call and reports Accepted back to the CSMS backend.', badges: { csms: { text: 'Cmd Accepted', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · ACCEPTED', chip: 'OCPI ACCEPTED', title: 'CSMS Returns Immediate OCPI Answer', keyword: 'ACCEPTED', channel: 'OCPI 2.2.1 HTTP', desc: 'The CSMS immediately replies ACCEPTED to the partner. No async callback to response_url is sent yet in this repo.', badges: { ocpi: { text: 'Accepted', tone: 'tone-ocpi' } } },
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'Cable · Lock & Handshake', chip: 'Cable Lock', title: 'Charger Locks Cable With Car', keyword: 'Physical Handshake', channel: 'EV Cable', desc: 'The physical charger locks the connector and confirms the Electric Vehicle (EV) is ready to receive power.', badges: { ev: { text: 'Connected', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StartTransaction', chip: 'StartTx', title: 'Charger Reports Session Started', keyword: 'StartTransaction', channel: 'OCPP WebSocket', desc: 'The charger always initiates StartTransaction (or TransactionEvent Started in 2.0.1 / 2.1) toward the CSMS.', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Create Session', chip: 'New Session', title: 'Gateway Hands Off Started Event', keyword: 'Session Start', channel: 'In-Process Call', desc: 'The adapter normalizes the protocol message and passes the start event to the CSMS backend.', badges: { csms: { text: 'Opening Row', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Insert ACTIVE', chip: 'DB ACTIVE', title: 'Database Creates ACTIVE Session Row', keyword: 'ACTIVE', channel: 'SQLite WAL', desc: 'The ACTIVE charging_sessions row is inserted only now, after the charger confirms the session started.', badges: { db: { text: 'ACTIVE Row', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_started', chip: 'SSE Started', title: 'Management Panel Shows Live Start', keyword: 'session_started', channel: 'SSE Stream', desc: 'The backend emits session_started over Server-Sent Events so operator screens update immediately.', badges: { panel: { text: 'Live Start', tone: 'tone-sse' } } },
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'Power · Energy Flowing', chip: 'Power On', title: 'Power Flows Into Vehicle Battery', keyword: 'Charging', channel: 'EV Cable', desc: 'Electricity flows from the charger into the vehicle battery and State of Charge (SoC) begins rising.', badges: { ev: { text: 'Charging', tone: 'tone-ev' }, charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · MeterValues', chip: 'MeterValues', title: 'Charger Sends Energy Readings', keyword: 'MeterValues', channel: 'OCPP WebSocket', desc: 'The charger sends periodic kilowatt-hour (kWh), power, voltage, current, and SoC updates.', badges: { gateway: { text: 'Meter In', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Meter Update', chip: 'Calc Cost', title: 'Backend Calculates Live ToD Cost', keyword: 'Billing Tick', channel: 'In-Process Call', desc: 'The billing service computes incremental energy, IST Time-of-Day rate, and 18% GST.', badges: { csms: { text: 'Billing INR', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Update Energy & Cost', chip: 'DB Update', title: 'Database Saves Running Totals', keyword: 'SQL UPDATE', channel: 'SQLite WAL', desc: 'Running kWh, energy cost, GST amount, and total INR cost are saved inside one SQLite transaction.', badges: { db: { text: 'Cost Saved', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_updated', chip: 'SSE Update', title: 'Operator Panel Updates Live Cost', keyword: 'session_updated', channel: 'SSE Stream', desc: 'The Management Panel receives session_updated and refreshes energy and INR cost without reloading.', badges: { panel: { text: 'Live kWh', tone: 'tone-sse' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · GET /sessions', chip: 'GET /sessions', title: 'Partner Polls Live Session Status', keyword: 'GET /sessions', channel: 'OCPI 2.2.1 HTTP GET', desc: 'The eMSP partner reads the CSMS sessions endpoint to fetch current energy and cost.', badges: { ocpi: { text: 'Polled', tone: 'tone-ocpi' } } },
+          { from: 'ocpi', to: 'app', tone: 'ocpi', label: 'App · Live Progress', chip: 'App Live', title: 'Driver Sees Live Charging Progress', keyword: 'Live UI', channel: 'App API', desc: 'The driver mobile app displays updated kWh, SoC percentage, and estimated INR amount.', badges: { app: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'app', to: 'ocpi', tone: 'ocpi', label: 'App · Stop Tap', chip: 'Tap Stop', title: 'Driver Taps Stop Charging', keyword: 'STOP REQUEST', channel: 'App API', desc: 'The driver ends the session by tapping Stop Charging inside the mobile app.', badges: { app: { text: 'Stopping', tone: 'tone-warn' } } },
+          { from: 'ocpi', to: 'csms', tone: 'ocpi', label: 'OCPI · STOP_SESSION', chip: 'STOP_SESSION', title: 'Partner Sends OCPI Stop Command', keyword: 'STOP_SESSION', channel: 'OCPI 2.2.1 HTTP POST', desc: 'The partner calls the CSMS OCPI stop endpoint with the active session identifier.', badges: { ocpi: { text: 'Stop Sent', tone: 'tone-warn' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Stop Command', chip: 'Stop Cmd', title: 'Backend Routes Stop to Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'The CSMS looks up the connected charger and dispatches a stop call through the OCPP Gateway.', badges: { gateway: { text: 'Stop Out', tone: 'tone-warn' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStopTransaction', chip: 'RemoteStop', title: 'Gateway Sends Remote Stop', keyword: 'RemoteStopTransaction', channel: 'OCPP WebSocket', desc: 'The gateway sends RemoteStopTransaction (or RequestStopTransaction in 2.0.1 / 2.1) to the charger.', badges: { charger: { text: 'Stopping', tone: 'tone-warn' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Stop Ack', title: 'Charger Accepts Stop Command', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'The charger accepts the stop instruction and begins ramping down power.', badges: { charger: { text: 'Stopping', tone: 'tone-warn' } } },
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'Power · Stop & Unlock', chip: 'Power Off', title: 'Power Stops and Cable Unlocks', keyword: 'Stopped', channel: 'EV Cable', desc: 'The charger stops delivering power and unlocks the cable so the driver can unplug.', badges: { ev: { text: 'Complete', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StopTransaction', chip: 'StopTx', title: 'Charger Sends Final Meter Stop', keyword: 'StopTransaction', channel: 'OCPP WebSocket', desc: 'The charger reports final meter value and stop reason to the gateway.', badges: { charger: { text: 'Available', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Finalize Session', chip: 'Finalize', title: 'Gateway Forwards Final Reading', keyword: 'Finalize', channel: 'In-Process Call', desc: 'The adapter sends the final meter value to the CSMS billing service.', badges: { csms: { text: 'Finalizing', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · COMPLETED + Invoice', chip: 'COMPLETED', title: 'Session Completed & Wallet Deducted', keyword: 'COMPLETED', channel: 'SQLite WAL', desc: 'One atomic SQLite transaction sets COMPLETED, assigns the GST invoice number, and deducts the driver wallet.', badges: { db: { text: 'Invoice OK', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_ended', chip: 'SSE Ended', title: 'Operator Panel Marks Session Done', keyword: 'session_ended', channel: 'SSE Stream', desc: 'The Management Panel receives session_ended and enables the printable GST invoice view.', badges: { panel: { text: 'Invoice Ready', tone: 'tone-sse' } } },
+          { from: 'csms', to: 'ocpi', tone: 'ocpi', label: 'OCPI · GET /cdrs', chip: 'GET /cdrs', title: 'Partner Fetches Final CDR', keyword: 'CDR', channel: 'OCPI 2.2.1 HTTP GET', desc: 'The partner reads the Charge Detail Record (CDR) endpoint containing final kWh, duration, and GST total.', badges: { ocpi: { text: 'CDR Read', tone: 'tone-ocpi' } } },
+          { from: 'ocpi', to: 'app', tone: 'ocpi', label: 'App · Final Receipt', chip: 'Receipt', title: 'Driver Receives Final Receipt', keyword: 'COMPLETED', channel: 'App API', desc: 'The mobile app displays the final session energy, GST breakdown, and total INR paid.', badges: { app: { text: 'Receipt', tone: 'tone-ev' } } }
+        ],
+        boot: [
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'WS · Open /ocpp/:id', chip: 'WS Connect', title: 'Charger Opens WebSocket Connection', keyword: 'WebSocket', channel: 'OCPP (WS)', desc: 'The charger connects to port 8080 and negotiates protocol priority: ocpp2.1, ocpp2.0.1, or ocpp1.6.', badges: { charger: { text: 'Connecting', tone: 'tone-ocpp' }, gateway: { text: 'Handshake', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Register Online', chip: 'Online', title: 'Gateway Registers Live Socket', keyword: 'Online', channel: 'In-Process Call', desc: 'The gateway stores the active socket and notifies the backend that the charger is online.', badges: { csms: { text: 'Registered', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Update Online Flag', chip: 'DB Online', title: 'Database Marks Charger Online', keyword: 'SQL UPDATE', channel: 'SQLite WAL', desc: 'The chargers table records the negotiated OCPP version and online state.', badges: { db: { text: 'Online Saved', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · charger_status', chip: 'SSE Status', title: 'Panel Shows Charger Online', keyword: 'charger_status', channel: 'SSE Stream', desc: 'Operators see a live online notification with the negotiated OCPP version.', badges: { panel: { text: 'Online Toast', tone: 'tone-sse' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · BootNotification', chip: 'Boot', title: 'Charger Sends BootNotification', keyword: 'BootNotification', channel: 'OCPP WebSocket', desc: 'The charger reports vendor, model, serial number, and firmware version.', badges: { charger: { text: 'Booting', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Gateway Accepts BootNotification', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'The gateway replies Accepted with current server time and the heartbeat interval.', badges: { charger: { text: 'Accepted', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Heartbeat', chip: 'Heartbeat', title: 'Charger Sends Heartbeat', keyword: 'Heartbeat', channel: 'OCPP WebSocket', desc: 'Periodic Heartbeat confirms the connection is healthy and records round-trip time (RTT).', badges: { gateway: { text: 'Healthy', tone: 'tone-sse' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StatusNotification', chip: 'Available', title: 'Charger Reports Available', keyword: 'Available', channel: 'OCPP WebSocket', desc: 'Each connector reports StatusNotification with Available state.', badges: { charger: { text: 'Available', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Status Sync', chip: 'Sync', title: 'Backend Receives Connector State', keyword: 'Status Sync', channel: 'In-Process Call', desc: 'The adapter updates the normalized connector state inside the CSMS.', badges: { csms: { text: 'Synced', tone: 'tone-sse' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Save Connector', chip: 'DB Save', title: 'Database Updates Connector Row', keyword: 'Available', channel: 'SQLite WAL', desc: 'The connectors table stores the Available status and latest timestamp.', badges: { db: { text: 'Available', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · connector_status', chip: 'SSE Ready', title: 'Panel Shows Connector Available', keyword: 'connector_status', channel: 'SSE Stream', desc: 'The Management Panel immediately reflects the ready connector.', badges: { panel: { text: 'Available', tone: 'tone-sse' } } }
+        ],
+        localRfid: [
+          { from: 'ev', to: 'charger', tone: 'ev', label: 'Cable · Plugged In', chip: 'Plug In', title: 'Driver Plugs Cable Into Car', keyword: 'Preparing', channel: 'EV Cable', desc: 'The driver connects the charging cable between the EV and the charger.', badges: { ev: { text: 'Plugged', tone: 'tone-ev' }, charger: { text: 'Preparing', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StatusNotification', chip: 'Preparing', title: 'Charger Reports Preparing', keyword: 'Preparing', channel: 'OCPP WebSocket', desc: 'The charger notifies the gateway that the connector is now in Preparing state.', badges: { gateway: { text: 'Status In', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Authorize', chip: 'Authorize', title: 'Driver Taps RFID Card', keyword: 'Authorize', channel: 'OCPP WebSocket', desc: 'The charger sends the Radio-Frequency Identification (RFID) card tag inside an Authorize request.', badges: { charger: { text: 'Checking', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Verify RFID', chip: 'Verify Tag', title: 'Gateway Asks Backend to Check Card', keyword: 'Verify Tag', channel: 'In-Process Call', desc: 'The adapter passes the driver tag to the backend for account lookup.', badges: { csms: { text: 'Authorizing', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Lookup ev_users', chip: 'DB Lookup', title: 'Database Checks User & Block Flag', keyword: 'SQL SELECT', channel: 'SQLite WAL', desc: 'The backend checks if the card tag exists and is not marked blocked in ev_users.', badges: { db: { text: 'Allowed', tone: 'tone-db' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Accepted / Blocked', chip: 'Decision', title: 'Backend Returns Authorization Result', keyword: 'Accepted', channel: 'In-Process Call', desc: 'Valid active cards receive Accepted; blocked cards receive Blocked.', badges: { csms: { text: 'Authorized', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Gateway Replies Accepted', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'The charger receives Accepted and permits the charging session to start.', badges: { charger: { text: 'Starting', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StartTransaction', chip: 'StartTx', title: 'Charger Sends StartTransaction', keyword: 'StartTransaction', channel: 'OCPP WebSocket', desc: 'The charger reports the starting meter value and creates the transaction.', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Open Session', chip: 'Open Row', title: 'Backend Prepares Session Row', keyword: 'ACTIVE', channel: 'In-Process Call', desc: 'The CSMS resolves the applicable tariff and prepares the database insert.', badges: { csms: { text: 'Saving', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Insert ACTIVE', chip: 'DB ACTIVE', title: 'Database Saves ACTIVE Session', keyword: 'ACTIVE', channel: 'SQLite WAL', desc: 'A new ACTIVE row is stored in charging_sessions.', badges: { db: { text: 'ACTIVE Row', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_started', chip: 'SSE Live', title: 'Panel Updates Live Session Board', keyword: 'session_started', channel: 'SSE Stream', desc: 'Operators immediately see the new local RFID charging session.', badges: { panel: { text: 'Charging', tone: 'tone-sse' } } },
+          { from: 'charger', to: 'ev', tone: 'ev', label: 'Power · Charging Active', chip: 'Charging', title: 'Charger Delivers Power to Car', keyword: 'Charging', channel: 'EV Cable', desc: 'Electricity flows to the vehicle battery until the driver stops or the battery is full.', badges: { ev: { text: 'Charging', tone: 'tone-ev' } } }
+        ],
+        panelControl: [
+          { from: 'panel', to: 'csms', tone: 'sse', label: 'REST · POST remote-start', chip: 'Remote Start', title: 'Operator Clicks Remote Start', keyword: 'REST POST', channel: 'REST API', desc: 'Staff clicks Remote Start in the Management Panel, calling the backend REST endpoint on port 8080.', badges: { panel: { text: 'Sending', tone: 'tone-ocpp' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Check Charger & User', chip: 'DB Check', title: 'Backend Validates Request', keyword: 'SQL SELECT', channel: 'SQLite WAL', desc: 'The backend verifies the charger ID, connector, and selected driver tag.', badges: { db: { text: 'Valid', tone: 'tone-db' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Dispatch Start', chip: 'Dispatch', title: 'Backend Calls OCPP Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'The backend chooses the right OCPP version adapter and sends the start call.', badges: { gateway: { text: 'Sending', tone: 'tone-ocpp' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStartTransaction', chip: 'RemoteStart', title: 'Gateway Sends Start to Charger', keyword: 'RemoteStartTransaction', channel: 'OCPP WebSocket', desc: 'The charger receives RemoteStartTransaction (or RequestStartTransaction in 2.0.1 / 2.1).', badges: { charger: { text: 'Starting', tone: 'tone-ocpp' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · Accepted', chip: 'Accepted', title: 'Charger Accepts Start Command', keyword: 'Accepted', channel: 'OCPP WebSocket', desc: 'The charger returns Accepted over WebSocket.', badges: { charger: { text: 'Preparing', tone: 'tone-ev' } } },
+          { from: 'charger', to: 'gateway', tone: 'ocpp', label: 'OCPP · StartTransaction', chip: 'StartTx', title: 'Charger Confirms Session Started', keyword: 'StartTransaction', channel: 'OCPP WebSocket', desc: 'The charger sends StartTransaction so the backend can open the ACTIVE row.', badges: { charger: { text: 'Charging', tone: 'tone-ev' } } },
+          { from: 'gateway', to: 'csms', tone: 'internal', label: 'Internal · Start Event', chip: 'Open Row', title: 'Gateway Passes Event to Backend', keyword: 'Session Start', channel: 'In-Process Call', desc: 'The backend records the session and links the active tariff.', badges: { csms: { text: 'Active', tone: 'tone-db' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · Insert ACTIVE', chip: 'DB ACTIVE', title: 'Database Stores ACTIVE Session', keyword: 'ACTIVE', channel: 'SQLite WAL', desc: 'SQLite writes the active charging session row.', badges: { db: { text: 'ACTIVE', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_started', chip: 'SSE Update', title: 'Operator Panel Updates Live', keyword: 'session_started', channel: 'SSE Stream', desc: 'All open Management Panel tabs update automatically via SSE.', badges: { panel: { text: 'Live Row', tone: 'tone-sse' } } },
+          { from: 'panel', to: 'csms', tone: 'sse', label: 'REST · POST remote-stop', chip: 'Remote Stop', title: 'Operator Clicks Remote Stop', keyword: 'REST POST', channel: 'REST API', desc: 'Staff triggers Remote Stop from the Sessions page.', badges: { panel: { text: 'Stopping', tone: 'tone-warn' } } },
+          { from: 'csms', to: 'gateway', tone: 'internal', label: 'Internal · Stop Call', chip: 'Stop Cmd', title: 'Backend Routes Stop to Gateway', keyword: 'Internal Call', channel: 'In-Process Call', desc: 'The gateway locates the live charger socket and sends the stop message.', badges: { gateway: { text: 'Stop Out', tone: 'tone-warn' } } },
+          { from: 'gateway', to: 'charger', tone: 'ocpp', label: 'OCPP · RemoteStopTransaction', chip: 'RemoteStop', title: 'Gateway Stops Charger', keyword: 'RemoteStopTransaction', channel: 'OCPP WebSocket', desc: 'The charger receives the stop command, ends delivery, and reports final meter values.', badges: { charger: { text: 'Available', tone: 'tone-ev' } } },
+          { from: 'csms', to: 'db', tone: 'db', label: 'SQL · COMPLETED + Invoice', chip: 'COMPLETED', title: 'Backend Finalizes Session & GST', keyword: 'COMPLETED', channel: 'SQLite WAL', desc: 'The session is marked COMPLETED with invoice number and wallet deduction.', badges: { db: { text: 'COMPLETED', tone: 'tone-db' } } },
+          { from: 'csms', to: 'panel', tone: 'sse', label: 'SSE · session_ended', chip: 'SSE Ended', title: 'Panel Displays Final Invoice', keyword: 'session_ended', channel: 'SSE Stream', desc: 'Operators see the completed session toast and can open the printable GST invoice.', badges: { panel: { text: 'Done', tone: 'tone-sse' } } }
+        ]
+      };
+
+      const themeToggle = document.getElementById('themeToggle');
+      const themeLabel = document.getElementById('themeLabel');
+      const themeIcon = document.getElementById('themeIcon');
+      const sunSvg = '<svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+      const moonSvg = '<svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        themeLabel.textContent = isDark ? 'Light' : 'Dark';
+        themeIcon.innerHTML = isDark ? sunSvg : moonSvg;
+        try {
+          localStorage.setItem('csms_arch_theme', isDark ? 'dark' : 'light');
+        } catch (err) {}
+      }
+
+      let initialDark = false;
+      try {
+        initialDark = localStorage.getItem('csms_arch_theme') === 'dark';
+      } catch (err) {}
+      applyTheme(initialDark);
+
+      themeToggle.addEventListener('click', function () {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playPauseLabel = document.getElementById('playPauseLabel');
+      const playPauseIcon = document.getElementById('playPauseIcon');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const hopCounter = document.getElementById('hopCounter');
+      const hopStrip = document.getElementById('hopStrip');
+      const stepTitle = document.getElementById('stepTitle');
+      const stepKeyword = document.getElementById('stepKeyword');
+      const stepDesc = document.getElementById('stepDesc');
+      const stepFrom = document.getElementById('stepFrom');
+      const stepTo = document.getElementById('stepTo');
+      const stepChannel = document.getElementById('stepChannel');
+
+      const packetGroup = document.getElementById('packetGroup');
+      const packetDot = document.getElementById('packetDot');
+      const packetPillRect = document.getElementById('packetPillRect');
+      const packetPillText = document.getElementById('packetPillText');
+
+      const pauseSvg = '<svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      const playSvg = '<svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let currentScenarioKey = 'appToCar';
+      let currentIndex = 0;
+      let isPlaying = !prefersReduced;
+      let speed = 1;
+      let animStart = 0;
+      let rafId = null;
+
+      function updatePlayUi() {
+        playPauseLabel.textContent = isPlaying ? 'Pause' : 'Play';
+        playPauseIcon.innerHTML = isPlaying ? pauseSvg : playSvg;
+      }
+
+      function clearActiveVisuals() {
+        Object.keys(EDGE_PATHS).forEach(function (k) {
+          const line = document.getElementById('edge-' + k);
+          const pr = document.getElementById('pill-rect-' + k);
+          const pt = document.getElementById('pill-text-' + k);
+          if (line) line.classList.remove('is-active');
+          if (pr) {
+            pr.classList.remove('is-active', 'tone-ocpi', 'tone-ocpp', 'tone-sse', 'tone-db', 'tone-ev', 'tone-internal');
+          }
+          if (pt) pt.classList.remove('is-active');
+        });
+        Object.keys(NODE_LABELS).forEach(function (id) {
+          const ng = document.getElementById('node-' + id);
+          if (ng) ng.classList.remove('is-source', 'is-target');
+        });
+      }
+
+      function applyBadges(overrides) {
+        Object.keys(NODE_BADGE_DEFAULT).forEach(function (id) {
+          const spec = (overrides && overrides[id]) || NODE_BADGE_DEFAULT[id];
+          const rect = document.getElementById('badge-rect-' + id);
+          const txt = document.getElementById('badge-text-' + id);
+          if (rect) {
+            rect.setAttribute('class', 'node-badge-rect' + (spec.tone ? ' ' + spec.tone : ''));
+          }
+          if (txt) {
+            txt.textContent = spec.text;
+          }
+        });
+      }
+
+      function sizePacketPill(text) {
+        packetPillText.textContent = text;
+        let measured = 110;
+        try {
+          measured = packetPillText.getComputedTextLength();
+        } catch (err) {
+          measured = text.length * 6.5;
+        }
+        const width = Math.max(92, Math.min(260, measured + 24));
+        return width;
+      }
+
+      function positionPacket(x, y, pillWidth) {
+        packetGroup.setAttribute('transform', 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')');
+        const half = pillWidth / 2;
+        const clampedCenter = Math.max(8 + half, Math.min(1452 - half, x));
+        const offsetX = clampedCenter - x;
+        packetPillRect.setAttribute('x', (offsetX - half).toFixed(1));
+        packetPillRect.setAttribute('y', '13');
+        packetPillRect.setAttribute('width', pillWidth.toFixed(1));
+        packetPillText.setAttribute('x', offsetX.toFixed(1));
+        packetPillText.setAttribute('y', '24');
+      }
+
+      function samplePolyline(pts, t) {
+        let total = 0;
+        const segs = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const dx = pts[i + 1].x - pts[i].x;
+          const dy = pts[i + 1].y - pts[i].y;
+          const len = Math.hypot(dx, dy);
+          segs.push(len);
+          total += len;
+        }
+        let target = Math.max(0, Math.min(1, t)) * total;
+        for (let i = 0; i < segs.length; i++) {
+          if (target <= segs[i] || i === segs.length - 1) {
+            const ratio = segs[i] === 0 ? 0 : target / segs[i];
+            return {
+              x: pts[i].x + (pts[i + 1].x - pts[i].x) * ratio,
+              y: pts[i].y + (pts[i + 1].y - pts[i].y) * ratio
+            };
+          }
+          target -= segs[i];
+        }
+        return pts[0];
+      }
+
+      function renderHopStrip() {
+        const list = SCENARIOS[currentScenarioKey];
+        hopStrip.innerHTML = '';
+        list.forEach(function (step, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hop-chip mono' + (idx === currentIndex ? ' active' : '');
+          btn.textContent = (idx + 1) + '. ' + step.chip;
+          btn.addEventListener('click', function () {
+            currentIndex = idx;
+            animStart = performance.now();
+            renderStep();
+          });
+          hopStrip.appendChild(btn);
+        });
+      }
+
+      function scrollActiveChip() {
+        const active = hopStrip.querySelector('.hop-chip.active');
+        if (active && active.scrollIntoView) {
+          active.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      let activeEdgePts = EDGE_PATHS['app-ocpi'];
+      let activePillWidth = 120;
+
+      function renderStep() {
+        const list = SCENARIOS[currentScenarioKey];
+        const step = list[currentIndex];
+        const edge = resolveEdge(step.from, step.to);
+
+        clearActiveVisuals();
+        if (edge) {
+          activeEdgePts = edge.pts;
+          const line = document.getElementById('edge-' + edge.key);
+          const pr = document.getElementById('pill-rect-' + edge.key);
+          const pt = document.getElementById('pill-text-' + edge.key);
+          const toneClass = 'tone-' + step.tone;
+          if (line) line.classList.add('is-active');
+          if (pr) pr.classList.add('is-active', toneClass);
+          if (pt) pt.classList.add('is-active');
+        }
+
+        const srcNode = document.getElementById('node-' + step.from);
+        const dstNode = document.getElementById('node-' + step.to);
+        if (srcNode) srcNode.classList.add('is-source');
+        if (dstNode) dstNode.classList.add('is-target');
+
+        const packetTone = 'tone-' + step.tone;
+        packetDot.setAttribute('class', 'packet-dot ' + packetTone);
+        packetPillRect.setAttribute('class', 'packet-pill-rect ' + packetTone);
+        packetGroup.classList.add('is-visible');
+        activePillWidth = sizePacketPill(step.label);
+
+        const mid = samplePolyline(activeEdgePts, prefersReduced ? 0.5 : 0.15);
+        positionPacket(mid.x, mid.y, activePillWidth);
+
+        applyBadges(step.badges);
+
+        hopCounter.textContent = 'Hop ' + (currentIndex + 1) + ' / ' + list.length;
+        stepTitle.textContent = step.title;
+        stepKeyword.textContent = step.keyword;
+        stepKeyword.className = 'pill mono ' + (step.tone === 'ocpi' ? 'pill-ocpi' : step.tone === 'sse' ? 'pill-sse' : step.tone === 'db' ? 'pill-db' : step.tone === 'ev' ? 'pill-ev' : step.tone === 'warn' ? 'pill-warn' : 'pill-primary');
+        stepDesc.textContent = step.desc;
+        stepFrom.textContent = 'From: ' + NODE_LABELS[step.from];
+        stepTo.textContent = 'To: ' + NODE_LABELS[step.to];
+        stepChannel.textContent = 'Channel: ' + step.channel;
+
+        const chips = hopStrip.querySelectorAll('.hop-chip');
+        chips.forEach(function (el, idx) {
+          el.classList.toggle('active', idx === currentIndex);
+        });
+        scrollActiveChip();
+      }
+
+      function tick(now) {
+        if (isPlaying) {
+          const duration = 2200 / speed;
+          const elapsed = now - animStart;
+          const progress = Math.min(1, elapsed / duration);
+          const pos = samplePolyline(activeEdgePts, progress);
+          positionPacket(pos.x, pos.y, activePillWidth);
+
+          if (elapsed >= duration) {
+            const list = SCENARIOS[currentScenarioKey];
+            currentIndex = (currentIndex + 1) % list.length;
+            animStart = now;
+            renderStep();
+          }
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      document.querySelectorAll('.scenario-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.scenario-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+          currentScenarioKey = btn.getAttribute('data-scenario');
+          currentIndex = 0;
+          animStart = performance.now();
+          renderHopStrip();
+          renderStep();
+        });
+      });
+
+      document.querySelectorAll('.speed-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.speed-btn').forEach(function (b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+          speed = Number(btn.getAttribute('data-speed')) || 1;
+          animStart = performance.now();
+        });
+      });
+
+      playPauseBtn.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        animStart = performance.now();
+        updatePlayUi();
+      });
+
+      prevBtn.addEventListener('click', function () {
+        const list = SCENARIOS[currentScenarioKey];
+        currentIndex = (currentIndex - 1 + list.length) % list.length;
+        animStart = performance.now();
+        renderStep();
+      });
+
+      nextBtn.addEventListener('click', function () {
+        const list = SCENARIOS[currentScenarioKey];
+        currentIndex = (currentIndex + 1) % list.length;
+        animStart = performance.now();
+        renderStep();
+      });
+
+      replayBtn.addEventListener('click', function () {
+        currentIndex = 0;
+        isPlaying = !prefersReduced;
+        animStart = performance.now();
+        updatePlayUi();
+        renderStep();
+      });
+
+      const glossarySearch = document.getElementById('glossarySearch');
+      const glossaryItems = document.querySelectorAll('.glossary-item');
+      glossarySearch.addEventListener('input', function () {
+        const q = glossarySearch.value.trim().toLowerCase();
+        glossaryItems.forEach(function (item) {
+          const hay = (item.getAttribute('data-term') + ' ' + item.textContent).toLowerCase();
+          item.classList.toggle('hidden', q !== '' && hay.indexOf(q) === -1);
+        });
+      });
+
+      updatePlayUi();
+      renderHopStrip();
+      renderStep();
+      animStart = performance.now();
+      rafId = requestAnimationFrame(tick);
+      window.addEventListener('beforeunload', function () {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+      });
+    })();
+  </script>
+</body>
+</html>

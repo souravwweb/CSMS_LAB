@@ -199,7 +199,7 @@ export function Layout({
           <ExternalLink className="h-3 w-3 opacity-70" />
         </a>
         <a
-          href="/architecture"
+          href="/architecture.html"
           target="_blank"
           rel="noreferrer"
           className="flex items-center justify-between rounded-md border bg-background px-2.5 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"

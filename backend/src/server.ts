@@ -70,7 +70,7 @@ const architectureHtmlPath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   '../../architecture-presentation.html'
 );
-app.get('/architecture', (_req, res) => {
+app.get(['/architecture', '/architecture.html'], (_req, res) => {
   res.sendFile(architectureHtmlPath);
 });
 
