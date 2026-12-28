@@ -1,6 +1,4 @@
 import http from 'node:http';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { initDatabase } from './db/database.js';
@@ -60,18 +58,15 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/openapi.json', (_req, res) => {
   res.json(openApiSpec);
 });
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
-  customSiteTitle: 'CSMS & OCPI 2.2.1 Swagger Docs',
-}));
+app.use(
+  '/api-docs',
+  swaggerUi.serve as unknown as express.RequestHandler[],
+  swaggerUi.setup(openApiSpec, {
+    customSiteTitle: 'CSMS & OCPI 2.2.1 Swagger Docs',
+  }) as unknown as express.RequestHandler
+);
 app.get('/docs', (_req, res) => {
   res.redirect('/api-docs');
-});
-const architectureHtmlPath = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../architecture-presentation.html'
-);
-app.get(['/architecture', '/architecture.html'], (_req, res) => {
-  res.sendFile(architectureHtmlPath);
 });
 
 app.use('/api', apiRouter);
