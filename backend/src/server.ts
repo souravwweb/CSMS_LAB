@@ -1,4 +1,6 @@
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { initDatabase } from './db/database.js';
@@ -63,6 +65,13 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec, {
 }));
 app.get('/docs', (_req, res) => {
   res.redirect('/api-docs');
+});
+const architectureHtmlPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../architecture-presentation.html'
+);
+app.get('/architecture', (_req, res) => {
+  res.sendFile(architectureHtmlPath);
 });
 
 app.use('/api', apiRouter);

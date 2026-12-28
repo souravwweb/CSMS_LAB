@@ -11,6 +11,7 @@ import {
   Sun,
   Tags,
   Terminal,
+  Workflow,
   X,
   Zap,
 } from 'lucide-react';
@@ -194,6 +195,18 @@ export function Layout({
           <span className="inline-flex items-center gap-2">
             <BookOpen className="h-3.5 w-3.5 text-primary" />
             Swagger API &amp; OCPI Docs
+          </span>
+          <ExternalLink className="h-3 w-3 opacity-70" />
+        </a>
+        <a
+          href="/architecture"
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-between rounded-md border bg-background px-2.5 py-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Workflow className="h-3.5 w-3.5 text-primary" />
+            Architecture Guide
           </span>
           <ExternalLink className="h-3 w-3 opacity-70" />
         </a>
